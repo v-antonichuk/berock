@@ -13,10 +13,13 @@ bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500
 
-# NAS: users are Linux accounts without login; Samba passwords are set by hand (smbpasswd -a). Names go in host_vars.
+# NAS: shares allow members of bedrock_nas_group; the users themselves are created in the Console.
 bedrock_nas_group: bedrock-nas
 bedrock_nas_gid: 1600
-bedrock_nas_users: []
+# NAS users are managed in the Console (Users page, ADR 0005): uids in this range, primary group bedrock_nas_group.
+# 3000 matches TrueNAS's first user, so files from a TrueNAS pool keep their owner.
+bedrock_nas_uid_min: 3000
+bedrock_nas_uid_max: 3999
 bedrock_nas_shares:
   - { name: media, path: /mnt/data/media, comment: Media library }
   - { name: backups, path: /mnt/data/backups, comment: "Backups (written by syncoid, read-only here)", read_only: true }

@@ -10,5 +10,8 @@
     "private": {"user": "root", "group": "root", "mode": "0750"},
     "appdata": {"user": bedrock_service_user, "group": bedrock_service_user, "mode": "0755"}
   },
-  "etab_path": "/var/lib/nfs/etab"
+  "etab_path": "/var/lib/nfs/etab",
+  "user_group": bedrock_nas_group,
+  "user_uid_min": bedrock_nas_uid_min,
+  "user_uid_max": bedrock_nas_uid_max
 } | to_nice_json(indent=2) }}

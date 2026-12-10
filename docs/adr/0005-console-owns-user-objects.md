@@ -15,4 +15,6 @@ Rejected: the Console as sole owner like TrueNAS (Ansible would lose idempotent 
 
 Datasets (Console v0.2.0, bedrock v0.22.0): ZFS itself is the state, so no `state.yaml` entry is needed; the helper's policy (`console_protected`, `console_reserved`) is derived from the Ansible inventory, and `data/backups` is reserved as well as `apps/engine` because syncoid owns its children.
 
+NAS users (Console v0.3.0, bedrock v0.23.0): the helper manages accounts with uid 3000 to 3999 (TrueNAS's range), primary group `bedrock-nas`, no shell or home; `bedrock_nas_users` is retired and the `nas` role fails if it is still set. /etc/passwd and Samba's passdb are the state.
+
 Consequences: supersedes ADR 0001 for user objects. The `media` and `backups` shares and datasets stay in Ansible until the Console can adopt them; adoption moves them out of `bedrock_nas_shares` in one release. Rebuilding a Node needs `state.yaml` back from a snapshot or backup.

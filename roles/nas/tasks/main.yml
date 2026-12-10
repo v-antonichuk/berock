@@ -11,25 +11,12 @@
   loop: [/usr/bin/testparm, /usr/sbin/exportfs]
   register: nas_bins
 
-- name: Create NAS users (Linux accounts only; no login, no shell, no password)
-  ansible.builtin.user:
-    name: "{{ item }}"
-    groups: "{{ bedrock_nas_group }}"
-    append: true
-    shell: /usr/sbin/nologin
-    password: "!"
-    create_home: false
-    home: /nonexistent
-    comment: Bedrock NAS user
-  loop: "{{ bedrock_nas_users }}"
-
-- name: Warn when no NAS users are defined
-  ansible.builtin.debug:
+- name: Refuse the retired bedrock_nas_users list (NAS users live in the Console now)
+  ansible.builtin.fail:
     msg: >-
-      WARNING: bedrock_nas_users is empty, so nobody can log in to Samba (no guest access by design).
-      Add names in inventory/host_vars/bedrock-01.yml, run this role, then set each password:
-      sudo smbpasswd -a <user>
-  when: bedrock_nas_users | length == 0
+      bedrock_nas_users is no longer used: NAS users are created in the Console (Users page, ADR 0005).
+      Remove it from the inventory.
+  when: bedrock_nas_users is defined
 
 - name: Configure Samba
   when: nas_bins.results[0].stat.exists

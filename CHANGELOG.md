@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.23.0] - 10 Dec 2026
+
+### Added
+- Console v0.3.0: NAS users (Samba logins) on the Users page; helper policy `user_group`, uids `bedrock_nas_uid_min` 3000 to `bedrock_nas_uid_max` 3999
+
+### Removed
+- `bedrock_nas_users` and the `nas` role's user task; the role fails if the variable is still set
+
 ## [v0.22.0] - 10 Dec 2026
 
 ### Added

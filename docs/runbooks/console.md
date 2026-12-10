@@ -24,4 +24,8 @@ Logs: `journalctl -u bedrock-console` (logins, failures, and every change with u
 | Permission presets: `share` (root:`bedrock-nas` 2775), `private` (root:root 0750), `appdata` (`bedrock` 0755) | `roles/console/templates/helper.json.j2` |
 | Delete: no children, not under an SMB/NFS share, name typed, snapshot count confirmed | helper |
 
-Snapshots: children of `data/media` are snapshotted (sanoid `recursive`); other new datasets are not until snapshot policies arrive. Shares, NAS users and snapshot policies are next.
+## NAS users (v0.3)
+
+*Users → New user*: name, optional full name, optional uid, Samba password (12+ characters). The account has no shell and no home; its primary group is `bedrock-nas`, which every share allows. The helper manages only uids 3000 to 3999 (`bedrock_nas_uid_min`/`max`), never the admin or service accounts. Set uid 3000 to own files left by a TrueNAS user again (e.g. `data/avp`). Passwords go to `smbpasswd` on stdin and are redacted in `journalctl -u bedrock-console-helper`. Accounts live in `/etc/passwd` and Samba's `passdb.tdb` on the root disk, not on a snapshotted dataset: after a reinstall, create them again with the same uids.
+
+Snapshots: children of `data/media` are snapshotted (sanoid `recursive`); other new datasets are not until snapshot policies arrive. Shares and snapshot policies are next.
