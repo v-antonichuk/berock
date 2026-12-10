@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.8.0] - 09 Dec 2026
+
+### Changed
+- Container data lives under `/home/bedrock-data` on the OS SSD (docker, k3s, k8s-volumes, appdata, stacks); ADR 0004 rewritten
+- `ssd_backup` timer now enabled once the data directory exists
+
+### Removed
+- `playbooks/fast-disk-create.yml` and the `/srv/fast` mount (nvme0n1 stays untouched)
+
 ## [v0.7.0] - 09 Dec 2026
 
 ### Added

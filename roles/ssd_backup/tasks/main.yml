@@ -8,7 +8,7 @@
     content: |
       #!/bin/bash
       set -euo pipefail
-      mountpoint -q {{ bedrock_ssd_mount }} || { echo "ERROR: {{ bedrock_ssd_mount }} not mounted" >&2; exit 1; }
+      mountpoint -q /home || { echo "ERROR: /home not mounted" >&2; exit 1; }
       mountpoint -q /data/backups || { echo "ERROR: /data/backups not mounted" >&2; exit 1; }
       for src in {{ bedrock_appdata_dir }} {{ bedrock_k8s_volumes_dir }} {{ bedrock_fast_dir }}/stacks; do
         [ -d "$src" ] || { echo "ERROR: $src missing" >&2; exit 1; }
@@ -26,7 +26,7 @@
     content: |
       [Unit]
       Description=Mirror SSD application data to the ZFS pool
-      RequiresMountsFor={{ bedrock_ssd_mount }} /data/backups
+      RequiresMountsFor=/home /data/backups
       [Service]
       Type=oneshot
       ExecStart=/usr/local/sbin/bedrock-ssd-backup
@@ -48,14 +48,16 @@
       WantedBy=timers.target
   register: ssd_backup_timer
 
-- name: Look for the SSD application data
+- name: Look for the application data directory
   ansible.builtin.stat:
     path: "{{ bedrock_appdata_dir }}"
   register: ssd_backup_src
 
 - name: Warn loudly until the SSD data exists
   ansible.builtin.debug:
-    msg: "WARNING: {{ bedrock_appdata_dir }} missing (fast disk not created), so the nightly backup timer is NOT enabled."
+    msg: >-
+      WARNING: {{ bedrock_appdata_dir }} missing (run fast_storage first), so the nightly backup timer
+      is NOT enabled.
   when: not ssd_backup_src.stat.exists
 
 - name: Reload systemd and enable the timer

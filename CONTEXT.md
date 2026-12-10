@@ -20,7 +20,7 @@ The k3s Kubernetes cluster spanning Nodes, named `bedrock-k8s`.
 The `bedrock` user (fixed UID/GID 1500). Owns application data on the Pool and is the identity containers run as. Cannot log in and has no admin rights; administration is done by the admin user.
 
 **Fast storage**:
-The SSD filesystem at `/srv/fast` (plus the SSD `/home` directory for stacks). Holds all Docker and Kubernetes data. Distinct from the Pool, which is HDD-backed and holds media, shares and backups.
+The `/home/bedrock-data` tree on the OS SSD. Holds all Docker and Kubernetes data. Distinct from the Pool, which is HDD-backed and holds media, shares and backups.
 
 **Console**:
 The planned management web app (TrueNAS-style) for Nodes. Read-only first; config changes go through Git and Ansible, never directly to the Node.
