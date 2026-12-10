@@ -19,3 +19,7 @@
       tags: [zfs]
     - role: zfs_datasets
       tags: [zfs_datasets]
+    - role: sanoid
+      tags: [sanoid]
+    - role: ssd_backup
+      tags: [ssd_backup]

@@ -1,0 +1,69 @@
+---
+- name: Install the SSD-to-pool backup script
+  ansible.builtin.copy:
+    dest: /usr/local/sbin/bedrock-ssd-backup
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      mountpoint -q {{ bedrock_ssd_mount }} || { echo "ERROR: {{ bedrock_ssd_mount }} not mounted" >&2; exit 1; }
+      mountpoint -q /data/backups || { echo "ERROR: /data/backups not mounted" >&2; exit 1; }
+      for src in {{ bedrock_appdata_dir }} {{ bedrock_k8s_volumes_dir }} {{ bedrock_fast_dir }}/stacks; do
+        [ -d "$src" ] || { echo "ERROR: $src missing" >&2; exit 1; }
+        dst="{{ bedrock_backup_dest }}/$(basename "$src")"
+        mkdir -p "$dst"
+        rsync -aHAX --delete "$src/" "$dst/"
+      done
+
+- name: Install the backup service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/bedrock-ssd-backup.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Mirror SSD application data to the ZFS pool
+      RequiresMountsFor={{ bedrock_ssd_mount }} /data/backups
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/bedrock-ssd-backup
+  register: ssd_backup_service
+
+- name: Install the backup timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/bedrock-ssd-backup.timer
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Nightly SSD data mirror
+      [Timer]
+      OnCalendar=*-*-* 03:30:00
+      Persistent=true
+      [Install]
+      WantedBy=timers.target
+  register: ssd_backup_timer
+
+- name: Look for the SSD application data
+  ansible.builtin.stat:
+    path: "{{ bedrock_appdata_dir }}"
+  register: ssd_backup_src
+
+- name: Warn loudly until the SSD data exists
+  ansible.builtin.debug:
+    msg: "WARNING: {{ bedrock_appdata_dir }} missing (fast disk not created), so the nightly backup timer is NOT enabled."
+  when: not ssd_backup_src.stat.exists
+
+- name: Reload systemd and enable the timer
+  ansible.builtin.systemd:
+    name: bedrock-ssd-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: "{{ ssd_backup_service.changed or ssd_backup_timer.changed }}"
+  when:
+    - ssd_backup_src.stat.exists
+    - not (ansible_check_mode and (ssd_backup_service.changed or ssd_backup_timer.changed))

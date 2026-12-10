@@ -11,6 +11,10 @@ bedrock_fast_dir: /home/bedrock-data
 bedrock_stacks_dir: /opt/stacks
 bedrock_ssd_mount: /srv/fast
 bedrock_fast_label: bedrock-fast
+bedrock_appdata_dir: /srv/fast/appdata
+bedrock_k8s_volumes_dir: /srv/fast/k8s-volumes
+bedrock_backup_dest: /data/backups/fast
+bedrock_syncoid_target: ""
 bedrock_zfs_pool: data
 bedrock_zfs_arc_max_gib: 8
 bedrock_zfs_datasets:
@@ -26,16 +30,6 @@ bedrock_zfs_datasets:
     mode: "0755"
   - name: backups
     mountpoint: /data/backups
-    owner: root
-    group: root
-    mode: "0755"
-  - name: appdata
-    mountpoint: /data/appdata
-    owner: "{{ bedrock_service_user }}"
-    group: "{{ bedrock_service_user }}"
-    mode: "0755"
-  - name: k8s
-    mountpoint: /data/k8s
     owner: root
     group: root
     mode: "0755"

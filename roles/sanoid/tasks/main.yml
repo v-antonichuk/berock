@@ -1,0 +1,62 @@
+---
+- name: Install sanoid
+  ansible.builtin.apt:
+    name: sanoid
+    state: present
+    cache_valid_time: 3600
+
+- name: Create the sanoid config directory
+  ansible.builtin.file:
+    path: /etc/sanoid
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write the snapshot policy
+  ansible.builtin.copy:
+    dest: /etc/sanoid/sanoid.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [{{ bedrock_zfs_pool }}/media]
+              use_template = bulk
+      [{{ bedrock_zfs_pool }}/shares]
+              use_template = active
+      [{{ bedrock_zfs_pool }}/backups]
+              use_template = active
+
+      [template_active]
+              hourly = 24
+              daily = 14
+              monthly = 6
+              yearly = 0
+              autosnap = yes
+              autoprune = yes
+      [template_bulk]
+              hourly = 0
+              daily = 7
+              monthly = 3
+              yearly = 0
+              autosnap = yes
+              autoprune = yes
+
+- name: Look for the sanoid timer unit (absent in check mode before the package is installed)
+  ansible.builtin.stat:
+    path: /usr/lib/systemd/system/sanoid.timer
+  register: sanoid_unit
+
+- name: Enable snapshot timer
+  ansible.builtin.systemd:
+    name: sanoid.timer
+    enabled: true
+    state: started
+  when: sanoid_unit.stat.exists
+
+- name: Warn loudly while there is no replication target
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: bedrock_syncoid_target is unset. Snapshots live on the same disk as the data; a failure of
+      the data disk loses the pool AND its snapshots. Set a target to enable replication.
+  when: bedrock_syncoid_target | length == 0

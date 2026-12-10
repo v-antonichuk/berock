@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.7.0] - 09 Dec 2026
+
+### Added
+- `sanoid` role: snapshot policy for media, shares, backups; warns while `bedrock_syncoid_target` is unset
+- `ssd_backup` role: nightly rsync of SSD data to `data/backups/fast` (timer enabled only once the SSD exists)
+- ADR 0004
+
+### Changed
+- `appdata` and `k8s` datasets removed from ZFS; SSD directories `appdata`, `k8s-volumes`, `docker`, `k3s`
+- OpenEBS ZFS-LocalPV dropped in favour of k3s local-path
+
 ## [v0.6.1] - 09 Dec 2026
 
 ### Fixed

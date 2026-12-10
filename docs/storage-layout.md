@@ -10,11 +10,12 @@
 
 | Data | Location | Why |
 |---|---|---|
-| media, shares, backups | ZFS `data/*` | Bulk, sequential, wants snapshots and checksums |
-| appdata | ZFS `data/appdata` | Owned by `bedrock`; snapshot-protected |
-| Kubernetes PVCs | ZFS `data/k8s` (OpenEBS) | Placement of write-heavy volumes (Prometheus) is still open |
+| media, shares, backups | ZFS `data/*` | Bulk, sequential, wants snapshots and checksums. Sanoid: shares/backups 24h/14d/6m, media 7d/3m |
+| appdata (Docker volumes) | `/srv/fast/appdata` | All Docker and Kubernetes data lives on the SSD; owned by `bedrock` |
+| Kubernetes PVCs | `/srv/fast/k8s-volumes` (k3s local-path) | See ADR 0004 |
+| Backup of the SSD data | ZFS `data/backups/fast` | Nightly rsync (`bedrock-ssd-backup.timer`), sanoid snapshots it |
 | Compose stacks | `/home/bedrock-data/stacks`, bind-mounted at `/opt/stacks` | Small files, SSD, no ZFS dependency to start Dockge |
-| Docker images, k3s state, Prometheus TSDB | `/srv/fast/{docker,k3s,prometheus}` | `/var` is only 4 GB and the OS SSD is 10% worn |
+| Docker images, k3s state, Prometheus TSDB | `/srv/fast/{docker,k3s}` | `/var` is only 4 GB and the OS SSD is 10% worn |
 
 ## Rules of thumb
 

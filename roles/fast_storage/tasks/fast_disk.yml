@@ -26,9 +26,15 @@
 
     - name: Create directories for heavy-write data
       ansible.builtin.file:
-        path: "{{ bedrock_ssd_mount }}/{{ item }}"
+        path: "{{ item.path }}"
         state: directory
-        owner: root
-        group: root
+        owner: "{{ item.owner }}"
+        group: "{{ item.owner }}"
         mode: "0755"
-      loop: [docker, k3s, prometheus]
+      loop:
+        - { path: "{{ bedrock_ssd_mount }}/docker", owner: root }
+        - { path: "{{ bedrock_ssd_mount }}/k3s", owner: root }
+        - { path: "{{ bedrock_k8s_volumes_dir }}", owner: root }
+        - { path: "{{ bedrock_appdata_dir }}", owner: "{{ bedrock_service_user }}" }
+      loop_control:
+        label: "{{ item.path }}"

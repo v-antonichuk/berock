@@ -1,0 +1,3 @@
+# All Docker and Kubernetes data on the SSD (ext4 + local-path), not OpenEBS ZFS-LocalPV
+
+The original brief put PVCs on ZFS via OpenEBS ZFS-LocalPV (`data/k8s`, HDD). The operator requires all Docker and Kubernetes data on the SSD, so `nvme0n1` becomes one ext4 filesystem at `/srv/fast` (docker, k3s, appdata, k8s-volumes) and k3s's built-in local-path-provisioner serves PVCs from it. Rejected: a ZFS pool on the SSD (keeps ZFS-LocalPV but needs two filesystems on one disk and ARC contention) and everything-on-ZFS (Docker/k3s snapshotter risk). Consequence: no ZFS snapshots for app data; a nightly rsync mirrors `/srv/fast` data into `data/backups`, which sanoid snapshots, so the single SSD has a copy on the HDD pool.
