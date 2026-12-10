@@ -15,3 +15,9 @@ Mirror: add `-e pool_layout=mirror` with two disks. Adding a mirror pair to an e
 ## The disk already holds a pool
 
 `zpool import` (no arguments) lists pools found on attached disks without importing them. If it shows the pool you want, do NOT run the create playbook: it refuses non-blank disks on purpose. Import instead (see the import runbook once written) and review existing datasets before `make apply` creates or re-mounts any.
+
+## Importing an existing pool (done on bedrock-01, 09 Dec 2026)
+
+`sda` held a former TrueNAS pool `data` (only `.system` and an empty `avp` dataset). Adopted with:
+`sudo zpool import -f -N data` (`-N` = no mounts, inspect first), then `make apply`, which mounts the root and creates the datasets.
+`data/.system` is leftover TrueNAS state and can be removed once you are sure: `sudo zfs destroy -r data/.system`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.4.2] - 09 Dec 2026
+
+### Fixed
+- `zfs_datasets` mounts the pool root before creating children
+
+### Changed
+- Adopted the existing pool `data` on sda (runbook updated)
+
 ## [v0.4.1] - 09 Dec 2026
 
 ### Fixed

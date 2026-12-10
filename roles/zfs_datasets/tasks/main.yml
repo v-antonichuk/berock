@@ -16,6 +16,17 @@
 - name: Configure datasets
   when: zfs_datasets_pool.rc == 0
   block:
+    - name: Check whether the pool root is mounted
+      ansible.builtin.command: zfs get -H -o value mounted {{ bedrock_zfs_pool }}
+      register: zfs_datasets_mounted
+      changed_when: false
+      check_mode: false
+
+    - name: Mount the pool root first (else child mountpoints land on the OS disk)
+      ansible.builtin.command: zfs mount {{ bedrock_zfs_pool }}
+      changed_when: true
+      when: zfs_datasets_mounted.stdout | trim == 'no'
+
     - name: Pool-wide defaults
       community.general.zfs:
         name: "{{ bedrock_zfs_pool }}"
