@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.10.0] - 09 Dec 2026
+
+### Added
+- `docker` role: Docker CE 29.10.1 from the signed Docker apt repo (key fingerprint pinned), data root on the fast SSD, containerd image store disabled so layers stay in the data root, log rotation, `RequiresMountsFor`; skipped with a warning until the fast disk exists
+- Pinned Docker versions in `versions.yml`
+
 ## [v0.9.0] - 09 Dec 2026
 
 ### Changed

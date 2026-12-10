@@ -1,0 +1,13 @@
+---
+- name: Reload systemd and restart docker
+  ansible.builtin.systemd:
+    daemon_reload: true
+    name: docker
+    state: restarted
+  when: not ansible_check_mode
+
+- name: Restart docker
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+  when: not ansible_check_mode

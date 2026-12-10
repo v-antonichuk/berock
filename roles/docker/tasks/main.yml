@@ -1,0 +1,16 @@
+---
+- name: Look for the Docker data directory on the fast disk
+  ansible.builtin.stat:
+    path: "{{ bedrock_docker_root }}"
+  register: docker_root_dir
+
+- name: Warn loudly and skip when the fast disk is missing (Docker must never fall back to /var)
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: {{ bedrock_docker_root }} missing (fast disk not created or not mounted),
+      so Docker was NOT installed.
+  when: not docker_root_dir.stat.exists
+
+- name: Install and configure Docker
+  ansible.builtin.include_tasks: install.yml
+  when: docker_root_dir.stat.exists

@@ -1,3 +1,8 @@
 ---
-# Single place for pinned versions (k3s, exporters + SHA-256, chart versions). Filled in per deliverable.
-bedrock_versions: {}
+# Single place for pinned versions. Renovate/`make update-versions` update this file.
+bedrock_versions:
+  docker_key_fpr: "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+  docker_ce: "5:29.10.1-1~debian.13~trixie"
+  containerd_io: "2.4.2-4~debian.13~trixie"
+  docker_buildx: "0.39.1-1~debian.13~trixie"
+  docker_compose: "5.8.1-1~debian.13~trixie"

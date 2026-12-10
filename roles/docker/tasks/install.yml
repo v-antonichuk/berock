@@ -1,0 +1,124 @@
+---
+- name: Install repository prerequisites
+  ansible.builtin.apt:
+    name: [python3-debian, ca-certificates, curl, gnupg]
+    state: present
+    cache_valid_time: 3600
+
+- name: Create the keyrings directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download the Docker signing key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Read the key fingerprints
+  ansible.builtin.command: gpg --show-keys --with-colons /etc/apt/keyrings/docker.asc
+  register: docker_key
+  changed_when: false
+
+- name: Refuse a key that is not the pinned Docker release key
+  ansible.builtin.assert:
+    that: bedrock_versions.docker_key_fpr in docker_key.stdout
+    fail_msg: Docker signing key fingerprint does not match bedrock_versions.docker_key_fpr
+    quiet: true
+
+- name: Add the Docker repository
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/debian
+    suites: trixie
+    components: stable
+    architectures: amd64
+    signed_by: /etc/apt/keyrings/docker.asc
+    state: present
+  register: docker_repo
+
+- name: Refresh apt after adding the repository
+  ansible.builtin.apt:
+    update_cache: true
+  when: docker_repo.changed  # noqa: no-handler
+
+- name: Create the Docker config directory
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write daemon.json BEFORE installing (the package starts the daemon at once)
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      {
+        "data-root": "{{ bedrock_docker_root }}",
+        "features": { "containerd-snapshotter": false },
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "10m", "max-file": "3" },
+        "live-restore": true
+      }
+  notify: Restart docker
+
+- name: Create the drop-in directories first
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: [docker, containerd]
+
+- name: Never start Docker or containerd without the fast disk mounted
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ item }}.service.d/10-bedrock-mount.conf"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      RequiresMountsFor={{ bedrock_ssd_mount }}
+  loop: [docker, containerd]
+  notify: Reload systemd and restart docker
+
+- name: Install Docker Engine and the compose plugin (pinned)
+  ansible.builtin.apt:
+    name:
+      - "docker-ce={{ bedrock_versions.docker_ce }}"
+      - "docker-ce-cli={{ bedrock_versions.docker_ce }}"
+      - "containerd.io={{ bedrock_versions.containerd_io }}"
+      - "docker-buildx-plugin={{ bedrock_versions.docker_buildx }}"
+      - "docker-compose-plugin={{ bedrock_versions.docker_compose }}"
+    state: present
+    allow_downgrade: false
+
+- name: Enable and start Docker
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Read the live Docker root
+  ansible.builtin.command: docker info --format '{% raw %}{{.DockerRootDir}}{% endraw %}'
+  register: docker_live_root
+  changed_when: false
+  check_mode: false
+
+- name: Fail if Docker is not on the fast disk
+  ansible.builtin.assert:
+    that: docker_live_root.stdout | trim == bedrock_docker_root
+    fail_msg: "Docker root is {{ docker_live_root.stdout }}, expected {{ bedrock_docker_root }}"
+    quiet: true
