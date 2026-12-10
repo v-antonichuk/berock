@@ -1,5 +1,20 @@
 # Changelog
 
+## [v0.16.0] - 10 Dec 2026
+
+### Added
+- `bootstrap`: root password locked (`bedrock_root_lock`); emergency/rescue mode still open a console shell
+- `firewall`: `DOCKER-USER` rules drop new non-LAN connections to published container ports (`bedrock_firewall_docker_user`)
+- `playbooks/reboot-test.yml`: opt-in reboot with checks for pools, mounts, services, Docker, node Ready, Argo CD apps
+- ADR 0005 (Console owns user objects, Ansible owns the platform), ADR 0006 (Prometheus on the host)
+- `PROGRESS.md`
+
+### Verified
+- Reboot test passes on `bedrock-01`; second apply 0 changes; smoke test passes with `DOCKER-USER` active
+
+### Changed
+- Cockpit and kube-prometheus-stack dropped from the plan; ADRs 0001 and 0002 amended
+
 ## [v0.15.0] - 10 Dec 2026
 
 ### Added

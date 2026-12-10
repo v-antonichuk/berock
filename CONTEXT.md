@@ -23,7 +23,7 @@ The `bedrock` user (fixed UID/GID 1500). Owns application data on the Pool and i
 The ZFS pool `apps` on the dedicated SSD (`nvme0n1`), mounted at `/mnt/apps`. Holds all Docker and Kubernetes data. Distinct from the Pool, which is HDD-backed and holds only media and backups.
 
 **Console**:
-The planned management web app (TrueNAS-style) for Nodes. Read-only first; config changes go through Git and Ansible, never directly to the Node.
+The planned management web app (Go, TrueNAS-style) on each Node. Owns user objects (child datasets, shares, NAS users, snapshot policies) and shows server stats and cluster status; Ansible owns the platform (ADR 0005).
 
 **Source of truth**:
 The Git repo. Node configuration is only changed by running Ansible from the Control node.

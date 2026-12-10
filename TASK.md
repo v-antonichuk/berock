@@ -26,9 +26,10 @@ Reproducible, idempotent setup of a single-site homelab on bare-metal Debian 13 
 | Docker | Docker CE from the signed Docker repo, pinned, `zfs` storage driver on `apps/engine/docker` (overlay2 unsupported on ZFS) |
 | k3s | Single node, `--cluster-init`, Traefik and local-storage disabled, data dir on `apps/engine/k3s`, kubelet dir on the apps pool; overlayfs verified working on this ZFS |
 | Ingress* | Traefik via Argo CD (ingress-nginx retired Mar 2026), ADR 0003 |
-| Add-ons | Ansible bootstraps k3s, Helm, namespaces, Argo CD, root app. Argo CD owns Traefik, cert-manager, OpenEBS ZFS-LocalPV, kube-prometheus-stack, Headlamp. Data-bearing apps sync manually, `prune: false` |
+| Add-ons | Ansible bootstraps k3s, Helm, namespaces, Argo CD, root app. Argo CD owns Traefik, cert-manager, OpenEBS ZFS-LocalPV, Headlamp, kube-state-metrics. Data-bearing apps sync manually, `prune: false` |
 | TLS | Self-signed CA ClusterIssuer by default; Let's Encrypt DNS-01 switch later (DNS provider unknown) |
-| Host UI* | Stock Cockpit + `cockpit-storaged` only (no 45Drives plugins). A TrueNAS-style management app (the Console) is a separate later project, read-only first, Ansible-backed |
+| Host UI* | No Cockpit. The Console: own Go web app (separate repo, installed by Ansible) for datasets, shares, NAS users, snapshots, server stats and cluster status. Ownership split by object, ADR 0005 |
+| Monitoring* | Prometheus + Alertmanager on the host (systemd), exporters on the host, kube-state-metrics in the cluster; no kube-prometheus-stack, ADR 0006 |
 | Stacks | Ansible installs Dockge only; stack contents are the operator's |
 | NAS | Samba named users (passwords set by hand with `smbpasswd`), NFS to the LAN with `root_squash`, no guest access |
 | Backups | sanoid snapshots; nightly local `syncoid` from `apps` to `data/backups/apps`; remote `syncoid_target` unset (warns loudly) |
@@ -48,13 +49,14 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [ ] NUT configured (needs UPS model); `syncoid_target`; SMTP relay
 
 **2. UIs**
-- [~] `docs/ui-map.md` started (Argo CD, Headlamp live). [ ] Cockpit :9090 (LAN-firewalled), Dockge, Grafana dashboards "Bedrock ..."
+- [~] `docs/ui-map.md` (Argo CD, Headlamp live). [ ] Dockge, Console :8443 (LAN-only), optional Grafana
+- [ ] Console v0.1 read-only (stats, pools, datasets, shares, cluster status) + `console` role; then dataset/share CRUD, NAS users, snapshot policies, cluster actions
 
 **3. Host metrics**
-- [ ] node_exporter, ZFS exporter, smartctl_exporter, cAdvisor/Docker metrics (pinned, checksummed, bound to the LAN IP, labelled `cluster=bedrock-k8s`, `node=bedrock-01`), scrape config, alert rules (pool, scrub, SMART, disk >80%, load, memory, failed units, NotReady)
+- [ ] Prometheus + Alertmanager on the host, node_exporter, zfs_exporter, smartctl_exporter, dockerd metrics (pinned, checksummed, bound to the LAN IP, labelled `cluster=bedrock-k8s`, `node=bedrock-01`), scrape config, alert rules (pool, scrub, SMART, disk >80%, load, memory, failed units, NotReady)
 
 **4. Kubernetes monitoring**
-- [ ] kube-prometheus-stack values (resource limits, 15d retention + size cap, PVCs on `bedrock-zfs`), ServiceMonitors (Traefik, cert-manager, Argo CD, OpenEBS, sample app)
+- [ ] Host Prometheus scrapes kubelet/cAdvisor and kube-state-metrics; scrape Traefik, cert-manager, Argo CD, OpenEBS metrics
 
 **5. Cluster**
 - [x] `helm`, `k3s`, `argocd` roles applied: node Ready, six Argo apps Synced/Healthy, CA issuer, StorageClass `bedrock-zfs`, HTTPS to Argo CD and Headlamp
@@ -68,7 +70,7 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [x] yamllint, ansible-lint (production profile), `--syntax-check`, idempotency (second apply = 0 changes)
 - [~] `helm template` for all charts; `kubeconform`, shellcheck/shfmt, Molecule not yet in place (shellcheck is not installed locally)
 - [ ] README quick start complete, Mermaid architecture diagram, runbooks: pool degraded, node join, k3s upgrade, restore from snapshot
-- [ ] Reboot test (pools, mounts, Docker, k3s come back); change the root password (still a temporary value)
+- [x] Reboot test passes (`playbooks/reboot-test.yml`: pools, mounts, services, Docker driver, DOCKER-USER, node Ready, Argo apps; about 80 s). [x] Root password locked
 
 ## Rules
 
@@ -85,7 +87,7 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 |---|---|
 | No redundancy | Both pools are single disks; until `syncoid_target` is set, losing `sda` loses its snapshots and the replicated copy of app data |
 | k3s on ZFS | overlayfs works in practice (manual test, then real pods and PVCs); k3s docs do not document ZFS; fallback is an ext4 zvol for containerd |
-| Docker + UFW | Docker bypasses UFW for published ports; `DOCKER-USER` rules still to do when Dockge/stacks publish ports |
+| Docker + UFW | `DOCKER-USER` drops new non-LAN connections to published ports (applied; k3s chains run first, smoke test passes); IPv6 not covered (Docker IPv6 off) |
 | DNS and TLS | LAN resolver and DNS provider unknown; names resolve only once the operator adds the wildcard record |
 | Repo name | Remote is spelled `berock`; rename on GitHub if unintended |
 | OS SSD wear | `nvme1n1` is 10% worn; add SMART wear and `/home`, `/var` usage alerts |

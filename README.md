@@ -4,7 +4,7 @@ Ansible project that configures a Debian 13 homelab Node as a NAS (ZFS, Samba, N
 
 ## Status
 
-v0.15.0: `preflight`, `bootstrap` (hostname, timezone, sudo, SSH hardening), `service_account`, `base` (packages, unattended-upgrades, smartd, NUT stub), `firewall` (UFW), `zfs`, `zfs_datasets`, `nas` (Samba, NFSv4), `sanoid`, `apps_backup`, `docker`, `helm`, `k3s` and `argocd` (single-node cluster with Traefik, cert-manager, OpenEBS ZFS-LocalPV and Headlamp via Argo CD). See `TASK.md` for status and `docs/runbooks/cluster-access.md`. Cockpit/Dockge and monitoring land in later releases. NAS logins: add names to `bedrock_nas_users` in host_vars, apply, then `sudo smbpasswd -a <user>` on the Node.
+v0.16.0: `preflight`, `bootstrap` (hostname, timezone, sudo, SSH hardening, root locked), `service_account`, `base` (packages, unattended-upgrades, smartd, NUT stub), `firewall` (UFW, container ports LAN-only), `zfs`, `zfs_datasets`, `nas` (Samba, NFSv4), `sanoid`, `apps_backup`, `docker`, `helm`, `k3s` and `argocd` (single-node cluster with Traefik, cert-manager, OpenEBS ZFS-LocalPV and Headlamp via Argo CD). See `TASK.md` for status and `docs/runbooks/cluster-access.md`. Dockge, host monitoring (Prometheus, ADR 0006) and the Console web UI (ADR 0005) land in later releases. Reboot test: `ansible-playbook playbooks/reboot-test.yml -e confirm=reboot`. NAS logins: add names to `bedrock_nas_users` in host_vars, apply, then `sudo smbpasswd -a <user>` on the Node.
 
 ## Quick start
 

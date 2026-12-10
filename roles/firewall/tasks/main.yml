@@ -32,6 +32,29 @@
         default: allow
         direction: outgoing
 
+    # Docker DNATs published ports in nat PREROUTING, so they reach containers via FORWARD and
+    # never meet ufw's INPUT rules. DOCKER-USER runs first in FORWARD (k3s hostPorts pass it too):
+    # only new connections arriving on the NIC from outside the LAN are dropped.
+    - name: Restrict container ports to the LAN (DOCKER-USER)
+      ansible.builtin.blockinfile:
+        path: /etc/ufw/after.rules
+        marker: "# {mark} BEDROCK DOCKER-USER"
+        block: |
+          *filter
+          :DOCKER-USER - [0:0]
+          -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+          -A DOCKER-USER -i {{ bedrock_nic }} -s {{ bedrock_lan_cidr }} -j RETURN
+          -A DOCKER-USER -i {{ bedrock_nic }} -m conntrack --ctstate NEW,INVALID -j DROP
+          -A DOCKER-USER -j RETURN
+          COMMIT
+        state: "{{ 'present' if bedrock_firewall_docker_user | bool else 'absent' }}"
+      notify: Reload ufw
+
+    - name: Warn loudly when container ports are open beyond the LAN
+      ansible.builtin.debug:
+        msg: "WARNING: bedrock_firewall_docker_user is false; published Docker ports bypass ufw."
+      when: not bedrock_firewall_docker_user | bool
+
     - name: Enable ufw
       community.general.ufw:
         state: enabled

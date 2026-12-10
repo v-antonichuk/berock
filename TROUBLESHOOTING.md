@@ -49,3 +49,8 @@
 **Symptom**: the file on the Node is correct but the daemon still runs the old config (e.g. smbd listening on 139).
 **Cause**: handlers are dropped when the play fails after notifying; the next run sees no change and does not notify again.
 **Fix**: restart the service by hand once (`sudo systemctl restart smbd`), then re-run `make apply`.
+
+## Problem: reboot test reports k3s or nfs-server "stopped" right after boot
+**Symptom**: `service_facts` shows `stopped` for `nfs-server`, or for `k3s` in the first seconds after boot.
+**Cause**: `nfs-server` is a oneshot unit, healthy as `active (exited)`; k3s stays `activating` while it starts.
+**Fix**: check with `systemctl is-active` and retries (as `playbooks/reboot-test.yml` does). `nfsdctl: lockd configuration failure` in the nfs-server log is NFSv3 locking; harmless with v3 disabled.

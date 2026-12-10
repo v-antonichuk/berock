@@ -1,0 +1,91 @@
+---
+# Opt-in: reboots the Node, then checks that everything came back on its own.
+# Run: .venv/bin/ansible-playbook playbooks/reboot-test.yml -e confirm=reboot
+- name: Reboot test
+  hosts: bedrock
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Refuse without confirmation
+      ansible.builtin.assert:
+        that: confirm | default('') == 'reboot'
+        fail_msg: "This reboots {{ inventory_hostname }}. Re-run with -e confirm=reboot"
+
+    - name: Reboot
+      ansible.builtin.reboot:
+        reboot_timeout: 900
+
+    - name: Pools are imported and healthy
+      ansible.builtin.command: zpool list -H -o health {{ item }}
+      loop: ["{{ bedrock_zfs_pool }}", "{{ bedrock_apps_pool }}"]
+      register: reboot_pool
+      changed_when: false
+      failed_when: reboot_pool.stdout != 'ONLINE'
+
+    - name: Datasets are mounted
+      ansible.builtin.command: mountpoint -q {{ item }}
+      loop:
+        - "{{ bedrock_docker_root }}"
+        - "{{ bedrock_k3s_data_dir }}"
+        - "{{ bedrock_k8s_volumes_dir }}"
+        - "{{ bedrock_appdata_dir }}"
+        - /opt/stacks
+        - "{{ bedrock_pool_mount }}/media"
+        - "{{ bedrock_pool_mount }}/backups"
+      changed_when: false
+
+    # is-active, not service_facts: oneshot units (nfs-server, ufw) are healthy as "active (exited)",
+    # and k3s stays "activating" for a while after boot.
+    - name: Services are active
+      ansible.builtin.command: systemctl is-active {{ item }}  # noqa: command-instead-of-module
+      loop: [docker, k3s, smbd, nfs-server, ufw, chrony, sanoid.timer]
+      register: reboot_unit
+      changed_when: false
+      retries: 18
+      delay: 10
+      until: reboot_unit.rc == 0
+
+    - name: NFS exports are published
+      ansible.builtin.command: exportfs -s
+      register: reboot_exports
+      changed_when: false
+      failed_when: reboot_exports.stdout | length == 0
+
+    - name: Docker runs on the zfs driver in the apps pool
+      ansible.builtin.command: docker info --format '{{ "{{" }}.Driver{{ "}}" }} {{ "{{" }}.DockerRootDir{{ "}}" }}'
+      register: reboot_docker
+      changed_when: false
+      failed_when: reboot_docker.stdout != 'zfs ' + bedrock_docker_root
+
+    - name: DOCKER-USER restricts to the LAN
+      ansible.builtin.command: iptables -S DOCKER-USER
+      register: reboot_docker_user
+      changed_when: false
+      failed_when: "'-j DROP' not in reboot_docker_user.stdout"
+      when: bedrock_firewall_docker_user | bool
+
+    - name: Node is Ready
+      ansible.builtin.command: >-
+        k3s kubectl get node {{ inventory_hostname }}
+        -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}'
+      register: reboot_node
+      changed_when: false
+      retries: 30
+      delay: 10
+      until: reboot_node.stdout == 'True'
+
+    - name: Argo CD apps are Synced and Healthy
+      ansible.builtin.command: >-
+        k3s kubectl -n bedrock-system get applications
+        -o jsonpath='{range .items[*]}{.metadata.name}={.status.sync.status}/{.status.health.status}{"\n"}{end}'
+      register: reboot_apps
+      changed_when: false
+      retries: 30
+      delay: 10
+      until: >-
+        reboot_apps.stdout_lines | length > 0 and
+        reboot_apps.stdout_lines | reject('search', '=Synced/Healthy$') | list | length == 0
+
+    - name: Report
+      ansible.builtin.debug:
+        msg: "Reboot test passed: {{ reboot_apps.stdout_lines | join(', ') }}"

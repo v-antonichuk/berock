@@ -1,0 +1,29 @@
+---
+# Locked root needs sulogin to admit the console in emergency/rescue mode, or a failed
+# boot (bad fstab, failed import) leaves no way in. Physical access already wins without
+# disk encryption or a GRUB password, so this opens nothing new.
+- name: Create drop-in directories for emergency and rescue mode
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}.service.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: [emergency, rescue]
+
+- name: Let emergency and rescue mode open a shell with root locked
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ item }}.service.d/sulogin-force.conf"
+    content: |
+      [Service]
+      Environment=SYSTEMD_SULOGIN_FORCE=1
+    owner: root
+    group: root
+    mode: "0644"
+  loop: [emergency, rescue]
+  notify: Reload systemd
+
+- name: Lock the root password (admin works through sudo)
+  ansible.builtin.user:
+    name: root
+    password_lock: true
