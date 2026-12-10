@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.4.0] - 09 Dec 2026
+
+### Added
+- `zfs` role: contrib repo, OpenZFS 2.3 via DKMS, `zfs_arc_max` 8 GiB
+- `zfs_datasets` role (warns and skips when the pool is absent)
+- `playbooks/zfs-create-pool.yml`: opt-in, by-id disks, blank-disk checks, typed confirmation
+- Runbook `docs/runbooks/create-pool.md`
+
 ## [v0.3.0] - 09 Dec 2026
 
 ### Added

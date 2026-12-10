@@ -13,3 +13,7 @@
       tags: [firewall]
     - role: service_account
       tags: [service_account]
+    - role: zfs
+      tags: [zfs]
+    - role: zfs_datasets
+      tags: [zfs_datasets]

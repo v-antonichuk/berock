@@ -1,0 +1,60 @@
+---
+- name: Enable the Debian contrib component (OpenZFS DKMS lives there)
+  ansible.builtin.replace:
+    path: /etc/apt/sources.list
+    regexp: '^(deb(?:-src)? \S+ \S+ main)( non-free-firmware)$'
+    replace: '\1 contrib\2'
+  register: zfs_sources
+
+- name: Refresh apt after changing sources
+  ansible.builtin.apt:
+    update_cache: true
+  when: zfs_sources.changed  # noqa: no-handler
+
+- name: Install OpenZFS (builds the module with DKMS)
+  ansible.builtin.apt:
+    name:
+      - linux-headers-amd64
+      - zfs-dkms
+      - zfsutils-linux
+    state: present
+  ignore_errors: "{{ ansible_check_mode and zfs_sources.changed }}"  # noqa: ignore-errors
+
+- name: Load the zfs module now (zfs-load-module.service does it on every boot)
+  community.general.modprobe:
+    name: zfs
+    state: present
+  when: not (ansible_check_mode and zfs_sources.changed)
+
+- name: Remove the redundant modules-load entry
+  ansible.builtin.file:
+    path: /etc/modules-load.d/zfs.conf
+    state: absent
+
+- name: Cap the ARC so k3s, Docker and Prometheus keep their memory
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/zfs.conf
+    content: "options zfs zfs_arc_max={{ bedrock_zfs_arc_max_gib | int * 1024 * 1024 * 1024 }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Look for the live ARC parameter (absent until the module is loaded)
+  ansible.builtin.stat:
+    path: /sys/module/zfs/parameters/zfs_arc_max
+  register: zfs_arc_param
+
+- name: Read the live ARC limit
+  ansible.builtin.slurp:
+    src: /sys/module/zfs/parameters/zfs_arc_max
+  register: zfs_arc_live
+  when: zfs_arc_param.stat.exists
+
+- name: Apply the ARC limit without a reboot
+  ansible.builtin.shell: >-
+    echo {{ bedrock_zfs_arc_max_gib | int * 1024 * 1024 * 1024 }}
+    > /sys/module/zfs/parameters/zfs_arc_max
+  changed_when: true
+  when:
+    - zfs_arc_param.stat.exists
+    - (zfs_arc_live.content | b64decode | trim) != (bedrock_zfs_arc_max_gib | int * 1024 * 1024 * 1024) | string

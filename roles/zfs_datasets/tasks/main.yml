@@ -1,0 +1,46 @@
+---
+- name: Check whether the pool exists
+  ansible.builtin.command: zpool list -H -o name {{ bedrock_zfs_pool }}
+  register: zfs_datasets_pool
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn loudly when the pool is missing
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: pool '{{ bedrock_zfs_pool }}' does not exist, so datasets were NOT created.
+      Create it once with playbooks/zfs-create-pool.yml (see docs/runbooks/create-pool.md).
+  when: zfs_datasets_pool.rc != 0
+
+- name: Configure datasets
+  when: zfs_datasets_pool.rc == 0
+  block:
+    - name: Pool-wide defaults
+      community.general.zfs:
+        name: "{{ bedrock_zfs_pool }}"
+        state: present
+        extra_zfs_properties:
+          compression: zstd
+          atime: "off"
+
+    - name: Create datasets
+      community.general.zfs:
+        name: "{{ bedrock_zfs_pool }}/{{ item.name }}"
+        state: present
+        extra_zfs_properties:
+          mountpoint: "{{ item.mountpoint }}"
+      loop: "{{ bedrock_zfs_datasets }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Set dataset ownership
+      ansible.builtin.file:
+        path: "{{ item.mountpoint }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop: "{{ bedrock_zfs_datasets }}"
+      loop_control:
+        label: "{{ item.name }}"
