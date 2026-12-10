@@ -22,8 +22,6 @@
     content: |
       [{{ bedrock_zfs_pool }}/media]
               use_template = bulk
-      [{{ bedrock_zfs_pool }}/shares]
-              use_template = active
       [{{ bedrock_zfs_pool }}/backups]
               use_template = active
 

@@ -1,38 +1,55 @@
 ---
-- name: Create the data root on the /home partition (root-owned parent, see ADR 0004)
-  ansible.builtin.file:
-    path: "{{ bedrock_fast_dir }}"
-    state: directory
-    owner: root
-    group: root
-    mode: "0755"
+- name: Look for the dedicated fast-data filesystem
+  ansible.builtin.command: blkid -L {{ bedrock_fast_label }}
+  register: fast_storage_fs
+  changed_when: false
+  failed_when: false
+  check_mode: false
 
-- name: Create data directories
-  ansible.builtin.file:
-    path: "{{ item.path }}"
-    state: directory
-    owner: "{{ item.owner }}"
-    group: "{{ item.owner }}"
-    mode: "{{ item.mode }}"
-  loop:
-    - { path: "{{ bedrock_docker_root }}", owner: root, mode: "0710" }
-    - { path: "{{ bedrock_k3s_data_dir }}", owner: root, mode: "0755" }
-    - { path: "{{ bedrock_k8s_volumes_dir }}", owner: root, mode: "0755" }
-    - { path: "{{ bedrock_appdata_dir }}", owner: "{{ bedrock_service_user }}", mode: "0755" }
-    - { path: "{{ bedrock_fast_dir }}/stacks", owner: "{{ bedrock_service_user }}", mode: "0755" }
-  loop_control:
-    label: "{{ item.path }}"
+- name: Warn loudly when the fast disk has not been created
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: no filesystem labelled '{{ bedrock_fast_label }}'. Docker, k3s and app data cannot be placed.
+      Run playbooks/fast-disk-create.yml (see docs/storage-layout.md).
+  when: fast_storage_fs.rc != 0
 
-- name: Ensure the stacks mountpoint exists without setting an owner (bind mount shares the directory above)
-  ansible.builtin.file:
-    path: "{{ bedrock_stacks_dir }}"
-    state: directory
-    mode: "0755"
+- name: Mount the fast disk and lay out its directories
+  when: fast_storage_fs.rc == 0
+  block:
+    - name: Mount by label
+      ansible.posix.mount:
+        path: "{{ bedrock_ssd_mount }}"
+        src: "LABEL={{ bedrock_fast_label }}"
+        fstype: ext4
+        opts: defaults,noatime,nofail
+        state: mounted
 
-- name: Bind-mount the stacks directory at its conventional path
-  ansible.posix.mount:
-    path: "{{ bedrock_stacks_dir }}"
-    src: "{{ bedrock_fast_dir }}/stacks"
-    fstype: none
-    opts: bind
-    state: mounted
+    - name: Create data directories (root-owned parent, see ADR 0004)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.owner }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ bedrock_docker_root }}", owner: root, mode: "0710" }
+        - { path: "{{ bedrock_k3s_data_dir }}", owner: root, mode: "0755" }
+        - { path: "{{ bedrock_k8s_volumes_dir }}", owner: root, mode: "0755" }
+        - { path: "{{ bedrock_appdata_dir }}", owner: "{{ bedrock_service_user }}", mode: "0755" }
+        - { path: "{{ bedrock_stacks_src }}", owner: "{{ bedrock_service_user }}", mode: "0755" }
+      loop_control:
+        label: "{{ item.path }}"
+
+    - name: Ensure the stacks mountpoint exists without setting an owner (bind mount shares the directory above)
+      ansible.builtin.file:
+        path: "{{ bedrock_stacks_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Bind-mount the stacks directory at its conventional path
+      ansible.posix.mount:
+        path: "{{ bedrock_stacks_dir }}"
+        src: "{{ bedrock_stacks_src }}"
+        fstype: none
+        opts: bind
+        state: mounted

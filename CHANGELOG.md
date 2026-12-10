@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.9.0] - 09 Dec 2026
+
+### Changed
+- Docker, k3s and app data go on a dedicated SSD (`nvme0n1`, ext4 `bedrock-fast` at `/srv/fast`); the `/home` layout from v0.8.0 is dropped
+- ZFS pool holds only `media` and `backups`; `shares` dataset removed (and from sanoid)
+- ADR 0004 and storage docs rewritten
+
+### Added
+- `playbooks/fast-disk-create.yml` restored (opt-in, typed confirmation, refuses mounted disks)
+
 ## [v0.8.0] - 09 Dec 2026
 
 ### Changed

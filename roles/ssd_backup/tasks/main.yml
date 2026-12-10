@@ -8,9 +8,9 @@
     content: |
       #!/bin/bash
       set -euo pipefail
-      mountpoint -q /home || { echo "ERROR: /home not mounted" >&2; exit 1; }
+      mountpoint -q {{ bedrock_ssd_mount }} || { echo "ERROR: {{ bedrock_ssd_mount }} not mounted" >&2; exit 1; }
       mountpoint -q /data/backups || { echo "ERROR: /data/backups not mounted" >&2; exit 1; }
-      for src in {{ bedrock_appdata_dir }} {{ bedrock_k8s_volumes_dir }} {{ bedrock_fast_dir }}/stacks; do
+      for src in {{ bedrock_appdata_dir }} {{ bedrock_k8s_volumes_dir }} {{ bedrock_stacks_src }}; do
         [ -d "$src" ] || { echo "ERROR: $src missing" >&2; exit 1; }
         dst="{{ bedrock_backup_dest }}/$(basename "$src")"
         mkdir -p "$dst"
@@ -26,7 +26,7 @@
     content: |
       [Unit]
       Description=Mirror SSD application data to the ZFS pool
-      RequiresMountsFor=/home /data/backups
+      RequiresMountsFor={{ bedrock_ssd_mount }} /data/backups
       [Service]
       Type=oneshot
       ExecStart=/usr/local/sbin/bedrock-ssd-backup
@@ -56,7 +56,7 @@
 - name: Warn loudly until the SSD data exists
   ansible.builtin.debug:
     msg: >-
-      WARNING: {{ bedrock_appdata_dir }} missing (run fast_storage first), so the nightly backup timer
+      WARNING: {{ bedrock_appdata_dir }} missing (the fast disk has not been created), so the nightly backup timer
       is NOT enabled.
   when: not ssd_backup_src.stat.exists
 
@@ -68,4 +68,14 @@
     daemon_reload: "{{ ssd_backup_service.changed or ssd_backup_timer.changed }}"
   when:
     - ssd_backup_src.stat.exists
+    - not (ansible_check_mode and (ssd_backup_service.changed or ssd_backup_timer.changed))
+
+- name: Keep the timer off while there is nothing to back up
+  ansible.builtin.systemd:
+    name: bedrock-ssd-backup.timer
+    enabled: false
+    state: stopped
+    daemon_reload: "{{ ssd_backup_service.changed or ssd_backup_timer.changed }}"
+  when:
+    - not ssd_backup_src.stat.exists
     - not (ansible_check_mode and (ssd_backup_service.changed or ssd_backup_timer.changed))

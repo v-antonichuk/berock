@@ -7,12 +7,14 @@ bedrock_alert_email: ""
 bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500
-bedrock_fast_dir: /home/bedrock-data
 bedrock_stacks_dir: /opt/stacks
-bedrock_docker_root: /home/bedrock-data/docker
-bedrock_k3s_data_dir: /home/bedrock-data/k3s
-bedrock_appdata_dir: /home/bedrock-data/appdata
-bedrock_k8s_volumes_dir: /home/bedrock-data/k8s-volumes
+bedrock_ssd_mount: /srv/fast
+bedrock_fast_label: bedrock-fast
+bedrock_docker_root: /srv/fast/docker
+bedrock_k3s_data_dir: /srv/fast/k3s
+bedrock_appdata_dir: /srv/fast/appdata
+bedrock_k8s_volumes_dir: /srv/fast/k8s-volumes
+bedrock_stacks_src: /srv/fast/stacks
 bedrock_backup_dest: /data/backups/fast
 bedrock_syncoid_target: ""
 bedrock_zfs_pool: data
@@ -20,11 +22,6 @@ bedrock_zfs_arc_max_gib: 8
 bedrock_zfs_datasets:
   - name: media
     mountpoint: /data/media
-    owner: root
-    group: root
-    mode: "0755"
-  - name: shares
-    mountpoint: /data/shares
     owner: root
     group: root
     mode: "0755"
