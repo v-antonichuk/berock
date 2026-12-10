@@ -1,0 +1,30 @@
+[Unit]
+Description=Bedrock Prometheus
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor={{ bedrock_prometheus_dir }}
+
+[Service]
+User=prometheus
+Group=prometheus
+ExecStart=/usr/local/bin/prometheus \
+  --config.file=/etc/prometheus/prometheus.yml \
+  --storage.tsdb.path={{ bedrock_prometheus_dir }}/data \
+  --storage.tsdb.retention.time={{ bedrock_prometheus_retention_time }} \
+  --storage.tsdb.retention.size={{ bedrock_prometheus_retention_size }} \
+  --web.listen-address=127.0.0.1:{{ monitoring_ports.prometheus }}
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=120s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths={{ bedrock_prometheus_dir }}/data
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target

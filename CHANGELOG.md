@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.17.0] - 10 Dec 2026
+
+### Added
+- `monitoring` role: Prometheus 3.16.0, node_exporter 1.13.1, zfs_exporter 2.5.2, smartctl_exporter 0.15.0 (pinned, checksummed, systemd, `127.0.0.1` only)
+- Dataset `apps/engine/prometheus` at `/var/lib/prometheus`; 15d / 20 GB retention
+- Docker metrics on `127.0.0.1:9323`
+- Read-only `host-prometheus` ServiceAccount; k3s and cAdvisor scraped from the host
+- Argo CD app `kube-state-metrics` (chart 9.2.0)
+- Alerting placeholders: `bedrock_smtp_host`, `bedrock_smtp_from`, `bedrock_smtp_user`, empty rules file
+- Reboot test covers the monitoring services and dataset
+
+### Changed
+- `PROGRESS.md` rewritten for v0.17.0
+
 ## [v0.16.0] - 10 Dec 2026
 
 ### Added

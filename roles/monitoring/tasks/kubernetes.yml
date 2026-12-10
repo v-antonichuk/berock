@@ -1,0 +1,71 @@
+---
+- name: Check that the cluster is up
+  ansible.builtin.command: k3s kubectl get node {{ inventory_hostname }}
+  register: monitoring_cluster
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  environment:
+    KUBECONFIG: "{{ monitoring_kubeconfig }}"
+
+- name: Warn loudly and skip cluster metrics when k3s is not running
+  ansible.builtin.debug:
+    msg: "WARNING: the cluster is not reachable, so Kubernetes metrics are NOT scraped."
+  when: monitoring_cluster.rc != 0
+
+- name: Give the host Prometheus a read-only cluster identity
+  when: monitoring_cluster.rc == 0
+  block:
+    - name: Copy the ServiceAccount and RBAC manifest
+      ansible.builtin.copy:
+        src: host-prometheus-rbac.yaml
+        dest: /etc/bedrock/host-prometheus-rbac.yaml
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Apply the ServiceAccount and RBAC
+      ansible.builtin.command: k3s kubectl apply -f /etc/bedrock/host-prometheus-rbac.yaml
+      register: monitoring_rbac
+      changed_when: "'created' in monitoring_rbac.stdout or 'configured' in monitoring_rbac.stdout"
+      environment:
+        KUBECONFIG: "{{ monitoring_kubeconfig }}"
+
+    - name: Read the ServiceAccount token (filled in by the token controller)
+      ansible.builtin.command: >-
+        k3s kubectl -n bedrock-system get secret host-prometheus-token -o jsonpath={.data.token}
+      register: monitoring_token
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      no_log: true
+      retries: 10
+      delay: 3
+      until: monitoring_token.stdout | length > 0
+      environment:
+        KUBECONFIG: "{{ monitoring_kubeconfig }}"
+
+    - name: Store the token for Prometheus
+      ansible.builtin.copy:
+        content: "{{ monitoring_token.stdout | b64decode }}"
+        dest: /etc/prometheus/k8s-token
+        owner: root
+        group: prometheus
+        mode: "0640"
+      no_log: true
+      when: monitoring_token.stdout | length > 0
+      notify: Reload prometheus
+
+    - name: Copy the cluster CA for Prometheus
+      ansible.builtin.copy:
+        src: "{{ bedrock_k3s_data_dir }}/server/tls/server-ca.crt"
+        dest: /etc/prometheus/k8s-ca.crt
+        remote_src: true
+        owner: root
+        group: prometheus
+        mode: "0644"
+      notify: Reload prometheus
+
+- name: Decide whether to scrape the cluster
+  ansible.builtin.set_fact:
+    monitoring_k8s_ready: "{{ monitoring_cluster.rc == 0 and (monitoring_token.stdout | default('')) | length > 0 }}"

@@ -1,0 +1,31 @@
+---
+- name: Download the pinned release, checksum verified | {{ component.name }}
+  ansible.builtin.get_url:
+    url: >-
+      https://github.com/{{ component.repo }}/releases/download/v{{ component.version }}/{{ component.name
+      }}-{{ component.version }}.linux-amd64.tar.gz
+    dest: "/opt/bedrock/dl/{{ component.name }}-{{ component.version }}.tar.gz"
+    checksum: "sha256:{{ component.sha256 }}"
+    owner: root
+    group: root
+    mode: "0644"
+  register: monitoring_download
+
+- name: Unpack | {{ component.name }}
+  ansible.builtin.unarchive:
+    src: "/opt/bedrock/dl/{{ component.name }}-{{ component.version }}.tar.gz"
+    dest: /opt/bedrock
+    remote_src: true
+    creates: "/opt/bedrock/{{ component.name }}-{{ component.version }}.linux-amd64/{{ component.bins[0] }}"
+    owner: root
+    group: root
+  when: not (ansible_check_mode and monitoring_download.changed)
+
+- name: Link the pinned binaries | {{ component.name }}
+  ansible.builtin.file:
+    src: "/opt/bedrock/{{ component.name }}-{{ component.version }}.linux-amd64/{{ item }}"
+    dest: "/usr/local/bin/{{ item }}"
+    state: link
+  loop: "{{ component.bins }}"
+  when: not (ansible_check_mode and monitoring_download.changed)
+  notify: Restart monitoring

@@ -53,10 +53,11 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [ ] Console v0.1 read-only (stats, pools, datasets, shares, cluster status) + `console` role; then dataset/share CRUD, NAS users, snapshot policies, cluster actions
 
 **3. Host metrics**
-- [ ] Prometheus + Alertmanager on the host, node_exporter, zfs_exporter, smartctl_exporter, dockerd metrics (pinned, checksummed, bound to the LAN IP, labelled `cluster=bedrock-k8s`, `node=bedrock-01`), scrape config, alert rules (pool, scrub, SMART, disk >80%, load, memory, failed units, NotReady)
+- [x] Prometheus 3.16 on the host with node_exporter, zfs_exporter, smartctl_exporter and dockerd metrics (pinned, checksummed, `127.0.0.1` only, labels `cluster`, `node`)
+- [ ] Alertmanager and alert rules (pool, scrub, SMART, NVMe wear, disk >80%, load, memory, failed units, NotReady): placeholders only (`bedrock_smtp_*`, `/etc/prometheus/rules/bedrock.yml`), waiting for the SMTP relay
 
 **4. Kubernetes monitoring**
-- [ ] Host Prometheus scrapes kubelet/cAdvisor and kube-state-metrics; scrape Traefik, cert-manager, Argo CD, OpenEBS metrics
+- [x] Host Prometheus scrapes k3s (one registry) and cAdvisor with a read-only token. [~] kube-state-metrics via Argo CD. [ ] Traefik, cert-manager, Argo CD, OpenEBS metrics
 
 **5. Cluster**
 - [x] `helm`, `k3s`, `argocd` roles applied: node Ready, six Argo apps Synced/Healthy, CA issuer, StorageClass `bedrock-zfs`, HTTPS to Argo CD and Headlamp

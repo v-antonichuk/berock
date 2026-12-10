@@ -41,3 +41,5 @@
       tags: [sanoid]
     - role: apps_backup
       tags: [apps_backup]
+    - role: monitoring
+      tags: [monitoring]

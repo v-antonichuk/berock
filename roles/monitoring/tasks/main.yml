@@ -1,0 +1,24 @@
+---
+- name: Check that the Prometheus dataset is mounted on the apps pool
+  ansible.builtin.command: mountpoint -q {{ bedrock_prometheus_dir }}
+  register: monitoring_mount
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn loudly and skip when the Prometheus dataset is missing (metrics must never fill the OS disk)
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: {{ bedrock_prometheus_dir }} is not a mounted dataset (apps pool or its dataset missing),
+      so monitoring was NOT installed.
+  when: monitoring_mount.rc != 0
+
+- name: Install host monitoring
+  ansible.builtin.include_tasks: install.yml
+  when: monitoring_mount.rc == 0
+
+- name: Warn loudly that alerting is off
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: alerting is not configured (no Alertmanager, no rules). Placeholders: bedrock_alert_email,
+      bedrock_smtp_host, bedrock_smtp_from, bedrock_smtp_user; rules in /etc/prometheus/rules/bedrock.yml.

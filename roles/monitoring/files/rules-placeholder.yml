@@ -1,0 +1,5 @@
+---
+# Placeholder. Alert rules land with the alerting release (needs the SMTP relay):
+# pool not ONLINE, scrub errors or overdue, SMART failure, NVMe wear, filesystem > 80%,
+# load, memory, failed systemd units, node NotReady, Prometheus target down.
+groups: []

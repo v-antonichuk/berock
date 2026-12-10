@@ -30,6 +30,7 @@
         - "{{ bedrock_k8s_volumes_dir }}"
         - "{{ bedrock_appdata_dir }}"
         - /opt/stacks
+        - "{{ bedrock_prometheus_dir }}"
         - "{{ bedrock_pool_mount }}/media"
         - "{{ bedrock_pool_mount }}/backups"
       changed_when: false
@@ -38,7 +39,18 @@
     # and k3s stays "activating" for a while after boot.
     - name: Services are active
       ansible.builtin.command: systemctl is-active {{ item }}  # noqa: command-instead-of-module
-      loop: [docker, k3s, smbd, nfs-server, ufw, chrony, sanoid.timer]
+      loop:
+        - docker
+        - k3s
+        - smbd
+        - nfs-server
+        - ufw
+        - chrony
+        - sanoid.timer
+        - prometheus
+        - node_exporter
+        - zfs_exporter
+        - smartctl_exporter
       register: reboot_unit
       changed_when: false
       retries: 18

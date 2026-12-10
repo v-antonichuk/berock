@@ -72,7 +72,8 @@
         "features": { "containerd-snapshotter": false },
         "log-driver": "json-file",
         "log-opts": { "max-size": "10m", "max-file": "3" },
-        "live-restore": true
+        "live-restore": true,
+        "metrics-addr": "127.0.0.1:{{ bedrock_metrics_ports.docker }}"
       }
   notify: Restart docker
 

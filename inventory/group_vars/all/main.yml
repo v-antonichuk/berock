@@ -5,7 +5,10 @@ bedrock_admin_sudo_nopasswd: true
 bedrock_ssh_harden: true
 bedrock_root_lock: true
 bedrock_firewall_docker_user: true
-bedrock_alert_email: ""
+bedrock_alert_email: ""   # placeholder: alert recipient (smartd mails it now; Alertmanager in the alerting release)
+bedrock_smtp_host: ""     # placeholder: relay as host:port, e.g. smtp.example.com:587 (alerting release)
+bedrock_smtp_from: ""     # placeholder: sender address
+bedrock_smtp_user: ""     # placeholder: relay login; password placed by hand in /etc/bedrock/smtp-password (0600)
 bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500
@@ -31,6 +34,8 @@ bedrock_apps_datasets:
   - { name: engine/docker, mountpoint: /mnt/apps/.engine/docker, owner: root, group: root, mode: "0710" }
   - { name: engine/k3s, mountpoint: /mnt/apps/.engine/k3s, owner: root, group: root, mode: "0755" }
   - { name: engine/k8s-volumes, mountpoint: /mnt/apps/.engine/k8s-volumes, owner: root, group: root, mode: "0755" }
+  # Mounted outside the 0700 .engine so the unprivileged prometheus user can reach it
+  - { name: engine/prometheus, mountpoint: /var/lib/prometheus, owner: root, group: root, mode: "0755" }
   - name: appdata
     mountpoint: /mnt/apps/appdata
     owner: "{{ bedrock_service_user }}"
@@ -51,3 +56,9 @@ bedrock_zfs_datasets:
   - { name: media, mountpoint: /mnt/data/media, owner: root, group: "{{ bedrock_nas_group }}", mode: "2775" }
   - { name: backups, mountpoint: /mnt/data/backups, owner: root, group: root, mode: "0755" }
   - { name: backups/apps, mountpoint: /mnt/data/backups/apps, owner: root, group: root, mode: "0755" }
+
+# Host monitoring (ADR 0006): everything listens on 127.0.0.1; reach the UI with `ssh -L 9090:127.0.0.1:9090`.
+bedrock_prometheus_dir: /var/lib/prometheus
+bedrock_prometheus_retention_time: 15d
+bedrock_prometheus_retention_size: 20GB
+bedrock_metrics_ports: { prometheus: 9090, node: 9100, zfs: 9134, smartctl: 9633, docker: 9323 }

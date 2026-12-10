@@ -1,0 +1,52 @@
+---
+monitoring_components:
+  - name: prometheus
+    repo: prometheus/prometheus
+    version: "{{ bedrock_versions.prometheus }}"
+    sha256: "{{ bedrock_versions.prometheus_sha256 }}"
+    bins: [prometheus, promtool]
+  - name: node_exporter
+    repo: prometheus/node_exporter
+    version: "{{ bedrock_versions.node_exporter }}"
+    sha256: "{{ bedrock_versions.node_exporter_sha256 }}"
+    bins: [node_exporter]
+  - name: zfs_exporter
+    repo: pdf/zfs_exporter
+    version: "{{ bedrock_versions.zfs_exporter }}"
+    sha256: "{{ bedrock_versions.zfs_exporter_sha256 }}"
+    bins: [zfs_exporter]
+  - name: smartctl_exporter
+    repo: prometheus-community/smartctl_exporter
+    version: "{{ bedrock_versions.smartctl_exporter }}"
+    sha256: "{{ bedrock_versions.smartctl_exporter_sha256 }}"
+    bins: [smartctl_exporter]
+
+monitoring_ports: "{{ bedrock_metrics_ports }}"
+monitoring_kubeconfig: /etc/rancher/k3s/k3s.yaml
+monitoring_validate: /usr/local/bin/promtool check config --syntax-only %s
+
+# Docker layer datasets and container mounts would add thousands of series and say nothing useful.
+monitoring_fs_exclude: '^/(dev|proc|sys|run|var/lib/docker/.+|mnt/apps/\.engine/(docker|k3s)/.+)($|/)'
+
+monitoring_services:
+  - name: node_exporter
+    user: prometheus
+    exec: >-
+      /usr/local/bin/node_exporter
+      --web.listen-address=127.0.0.1:{{ monitoring_ports.node }}
+      --collector.systemd
+      --collector.textfile.directory=/var/lib/node_exporter/textfile
+      --collector.filesystem.mount-points-exclude={{ monitoring_fs_exclude }}
+  - name: zfs_exporter
+    user: prometheus
+    exec: >-
+      /usr/local/bin/zfs_exporter
+      --web.listen-address=127.0.0.1:{{ monitoring_ports.zfs }}
+      --exclude=^{{ bedrock_apps_pool }}/engine/docker/
+  # Raw SMART/NVMe access needs root; the unit below is sandboxed instead.
+  - name: smartctl_exporter
+    user: root
+    exec: >-
+      /usr/local/bin/smartctl_exporter
+      --web.listen-address=127.0.0.1:{{ monitoring_ports.smartctl }}
+      --smartctl.path=/usr/sbin/smartctl
