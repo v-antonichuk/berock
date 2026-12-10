@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+# Short self-test daily 02:00, long self-test Saturdays 03:00. Skip checks when a disk is in standby.
+{% if bedrock_alert_email | default('') | length > 0 %}
+DEVICESCAN -a -o on -S on -n standby,q -s (S/../.././02|L/../../6/03) -m {{ bedrock_alert_email }}
+{% else %}
+# bedrock_alert_email is unset: failures go to syslog only. Mail needs an SMTP relay (see docs).
+DEVICESCAN -a -o on -S on -n standby,q -s (S/../.././02|L/../../6/03)
+{% endif %}

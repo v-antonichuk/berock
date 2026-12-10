@@ -4,7 +4,7 @@ Ansible project that configures a Debian 13 homelab Node as a NAS (ZFS, Samba, N
 
 ## Status
 
-v0.1.0: skeleton plus `preflight` and `bootstrap` (hostname, timezone, sudo, SSH hardening). ZFS, NAS, Docker, k3s and monitoring land in later releases.
+v0.3.0: `preflight`, `bootstrap` (hostname, timezone, sudo, SSH hardening), `service_account`, `base` (packages, unattended-upgrades, smartd, NUT stub) and `firewall` (UFW). ZFS, NAS, Docker, k3s and monitoring land in later releases.
 
 ## Quick start
 

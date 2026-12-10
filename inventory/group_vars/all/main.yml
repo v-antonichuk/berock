@@ -3,5 +3,7 @@ bedrock_base_domain: avpit.net
 bedrock_cluster_name: bedrock-k8s
 bedrock_admin_sudo_nopasswd: true
 bedrock_ssh_harden: true
+bedrock_alert_email: ""
+bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500

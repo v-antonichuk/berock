@@ -1,0 +1,6 @@
+---
+- name: Restart smartd
+  ansible.builtin.service:
+    name: smartmontools
+    state: restarted
+  when: not ansible_check_mode

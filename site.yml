@@ -7,5 +7,9 @@
       tags: [preflight]
     - role: bootstrap
       tags: [bootstrap]
+    - role: base
+      tags: [base]
+    - role: firewall
+      tags: [firewall]
     - role: service_account
       tags: [service_account]

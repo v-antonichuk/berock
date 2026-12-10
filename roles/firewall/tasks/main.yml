@@ -1,0 +1,38 @@
+---
+- name: Install ufw
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+    cache_valid_time: 3600
+
+- name: Look for ufw (absent in check mode before the package is installed)
+  ansible.builtin.stat:
+    path: /usr/sbin/ufw
+  register: firewall_ufw
+
+- name: Configure ufw
+  when: firewall_ufw.stat.exists
+  block:
+    - name: Allow the LAN to reach the base TCP ports (before enabling, so SSH survives)
+      community.general.ufw:
+        rule: allow
+        src: "{{ bedrock_lan_cidr }}"
+        port: "{{ item }}"
+        proto: tcp
+        comment: "bedrock: LAN {{ item }}/tcp"
+      loop: "{{ bedrock_firewall_lan_tcp }}"
+
+    - name: Default deny incoming
+      community.general.ufw:
+        default: deny
+        direction: incoming
+
+    - name: Default allow outgoing
+      community.general.ufw:
+        default: allow
+        direction: outgoing
+
+    - name: Enable ufw
+      community.general.ufw:
+        state: enabled
+        logging: "on"
