@@ -1,0 +1,63 @@
+---
+- name: Create the Bedrock config directory
+  ansible.builtin.file:
+    path: /etc/bedrock
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy the Argo CD values and the root application
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/k8s/{{ item.src }}"
+    dest: "/etc/bedrock/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: values/argocd.yaml, dest: argocd-values.yaml }
+    - { src: root.yaml, dest: root-app.yaml }
+  loop_control:
+    label: "{{ item.dest }}"
+  register: argocd_files
+
+- name: Create the namespaces
+  ansible.builtin.shell: >-
+    set -o pipefail;
+    k3s kubectl create namespace {{ item }} --dry-run=client -o yaml | k3s kubectl apply -f -
+  args:
+    executable: /bin/bash
+  loop: [bedrock-system, bedrock-apps]
+  register: argocd_ns
+  changed_when: "'created' in argocd_ns.stdout"
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Add the Argo Helm repository
+  ansible.builtin.command: helm repo add argo https://argoproj.github.io/argo-helm --force-update
+  changed_when: false
+
+- name: List installed Helm releases
+  ansible.builtin.command: helm list -n bedrock-system -o json
+  register: argocd_releases
+  changed_when: false
+  check_mode: false
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Install or upgrade Argo CD when absent, on a new chart version, or on new values
+  ansible.builtin.command: >-
+    helm upgrade --install argocd argo/argo-cd --version {{ bedrock_versions.argocd_chart }}
+    -n bedrock-system -f /etc/bedrock/argocd-values.yaml --wait --timeout 10m
+  vars:
+    argocd_current: "{{ argocd_releases.stdout | from_json | selectattr('name', 'equalto', 'argocd') | list }}"
+    argocd_want_chart: "argo-cd-{{ bedrock_versions.argocd_chart }}"
+  when: argocd_current | length == 0 or argocd_current[0].chart != argocd_want_chart or argocd_files.changed
+  changed_when: true
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: Apply the root application (app of apps)
+  ansible.builtin.command: k3s kubectl apply -f /etc/bedrock/root-app.yaml
+  register: argocd_root
+  changed_when: "'created' in argocd_root.stdout or 'configured' in argocd_root.stdout"

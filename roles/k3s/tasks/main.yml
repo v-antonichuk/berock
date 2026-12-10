@@ -1,0 +1,17 @@
+---
+- name: Check that the k3s dataset is mounted on the apps pool
+  ansible.builtin.command: mountpoint -q {{ bedrock_k3s_data_dir }}
+  register: k3s_data_mount
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn loudly and skip when the apps pool is missing (k3s must never fall back to /var)
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: {{ bedrock_k3s_data_dir }} is not a mounted dataset (apps pool not created), so k3s was NOT installed.
+  when: k3s_data_mount.rc != 0
+
+- name: Install and configure k3s
+  ansible.builtin.include_tasks: install.yml
+  when: k3s_data_mount.rc == 0

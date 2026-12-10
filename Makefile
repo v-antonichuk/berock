@@ -1,4 +1,4 @@
-.PHONY: setup lint syntax check first-run apply ping
+.PHONY: setup lint syntax check first-run apply ping smoke-test
 VENV := .venv
 BIN := $(VENV)/bin
 
@@ -26,3 +26,6 @@ first-run:
 
 apply:
 	$(BIN)/ansible-playbook site.yml --diff
+
+smoke-test:
+	NODE=$$(awk '/bedrock_admin_user/{u=$$2} /bedrock_lan_ip/{i=$$2} END{print u"@"i}' inventory/host_vars/bedrock-01.yml) tests/smoke-test.sh

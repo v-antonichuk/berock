@@ -29,6 +29,12 @@
       tags: [zfs_datasets, apps_datasets]
     - role: docker
       tags: [docker]
+    - role: helm
+      tags: [helm]
+    - role: k3s
+      tags: [k3s]
+    - role: argocd
+      tags: [argocd]
     - role: sanoid
       tags: [sanoid]
     - role: apps_backup

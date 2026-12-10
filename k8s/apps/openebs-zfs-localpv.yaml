@@ -1,0 +1,26 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: openebs-zfs-localpv
+  namespace: bedrock-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  sources:
+    - repoURL: https://openebs.github.io/zfs-localpv
+      chart: zfs-localpv
+      targetRevision: 2.11.2
+      helm:
+        valueFiles:
+          - $values/k8s/values/openebs-zfs-localpv.yaml
+    - repoURL: https://github.com/v-antonichuk/berock.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bedrock-system
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

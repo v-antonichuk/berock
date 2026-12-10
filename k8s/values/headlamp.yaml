@@ -1,0 +1,15 @@
+---
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: bedrock-ca
+  hosts:
+    - host: headlamp.bedrock.avpit.net
+      paths:
+        - path: /
+          type: ImplementationSpecific
+  tls:
+    - secretName: headlamp-tls
+      hosts:
+        - headlamp.bedrock.avpit.net

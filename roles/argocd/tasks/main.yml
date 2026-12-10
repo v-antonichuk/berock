@@ -1,0 +1,16 @@
+---
+- name: Check that the cluster is up
+  ansible.builtin.command: k3s kubectl get node {{ inventory_hostname }}
+  register: argocd_cluster
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn loudly and skip when k3s is not running
+  ansible.builtin.debug:
+    msg: "WARNING: the cluster is not reachable, so Argo CD was NOT installed."
+  when: argocd_cluster.rc != 0
+
+- name: Install Argo CD and hand over to GitOps
+  ansible.builtin.include_tasks: install.yml
+  when: argocd_cluster.rc == 0

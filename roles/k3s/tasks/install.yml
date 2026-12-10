@@ -1,0 +1,142 @@
+---
+- name: Download the pinned k3s binary (checksum verified)
+  ansible.builtin.get_url:
+    url: "https://github.com/k3s-io/k3s/releases/download/{{ bedrock_versions.k3s | urlencode }}/k3s"
+    dest: "/usr/local/bin/k3s-{{ bedrock_versions.k3s | replace('+', '-') }}"
+    checksum: "sha256:{{ bedrock_versions.k3s_sha256 }}"
+    owner: root
+    group: root
+    mode: "0755"
+  register: k3s_binary
+
+- name: Point k3s and its tools at the pinned version
+  ansible.builtin.file:
+    src: "{{ item.src }}"
+    dest: "/usr/local/bin/{{ item.name }}"
+    state: link
+  loop:
+    - { name: k3s, src: "/usr/local/bin/k3s-{{ bedrock_versions.k3s | replace('+', '-') }}" }
+    - { name: kubectl, src: /usr/local/bin/k3s }
+    - { name: crictl, src: /usr/local/bin/k3s }
+    - { name: ctr, src: /usr/local/bin/k3s }
+  loop_control:
+    label: "{{ item.name }}"
+  when: not (ansible_check_mode and k3s_binary.changed)
+  notify: Restart k3s
+
+- name: Create the k3s config directory
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write the k3s config (Traefik off, Argo CD installs it; storage via OpenEBS)
+  ansible.builtin.copy:
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      cluster-init: true
+      write-kubeconfig-mode: "0644"
+      data-dir: {{ bedrock_k3s_data_dir }}
+      node-name: {{ inventory_hostname }}
+      node-ip: {{ bedrock_lan_ip }}
+      advertise-address: {{ bedrock_lan_ip }}
+      flannel-iface: {{ bedrock_nic }}
+      tls-san:
+        - {{ bedrock_lan_ip }}
+        - {{ inventory_hostname }}
+      disable:
+        - traefik
+        - local-storage
+      kubelet-arg:
+        - root-dir={{ bedrock_k3s_data_dir }}/kubelet
+        - container-log-max-size=10Mi
+        - container-log-max-files=3
+  notify: Restart k3s
+
+- name: Install the k3s systemd unit
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/k3s.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Lightweight Kubernetes (k3s)
+      Documentation=https://k3s.io
+      Wants=network-online.target
+      After=network-online.target
+      RequiresMountsFor={{ bedrock_k3s_data_dir }}
+
+      [Service]
+      Type=notify
+      KillMode=process
+      Delegate=yes
+      LimitNOFILE=1048576
+      LimitNPROC=infinity
+      LimitCORE=infinity
+      TasksMax=infinity
+      TimeoutStartSec=0
+      Restart=always
+      RestartSec=5s
+      ExecStart=/usr/local/bin/k3s server
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart k3s
+
+- name: Open k3s ports to the LAN
+  community.general.ufw:
+    rule: allow
+    src: "{{ bedrock_lan_cidr }}"
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    comment: "bedrock: k3s {{ item.port }}/{{ item.proto }}"
+  loop:
+    - { port: "6443", proto: tcp }
+    - { port: "80", proto: tcp }
+    - { port: "443", proto: tcp }
+    - { port: "10250", proto: tcp }
+    - { port: "8472", proto: udp }
+
+- name: Trust pod and service traffic (INPUT)
+  community.general.ufw:
+    rule: allow
+    src: "{{ item }}"
+    comment: "bedrock: k3s {{ item }}"
+  loop: ["10.42.0.0/16", "10.43.0.0/16"]
+
+- name: Allow pod traffic to be forwarded (routed)
+  community.general.ufw:
+    rule: allow
+    route: true
+    src: "{{ item.src | default(omit) }}"
+    dest: "{{ item.dest | default(omit) }}"
+    comment: "bedrock: k3s routed"
+  loop:
+    - { src: "10.42.0.0/16" }
+    - { dest: "10.42.0.0/16" }
+
+- name: Enable and start k3s
+  ansible.builtin.systemd:
+    name: k3s
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Flush handlers so config changes apply before waiting
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for the node to be Ready
+  ansible.builtin.command: k3s kubectl wait --for=condition=Ready node/{{ inventory_hostname }} --timeout=300s
+  register: k3s_node_ready
+  changed_when: false
+  retries: 3
+  delay: 10
+  until: k3s_node_ready.rc == 0
+  when: not ansible_check_mode

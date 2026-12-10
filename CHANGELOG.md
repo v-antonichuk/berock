@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.13.0] - 09 Dec 2026
+
+### Added
+- `helm`, `k3s`, `argocd` roles (pinned, checksum-verified; k3s data and kubelet on the apps pool, Traefik and local-storage disabled)
+- `k8s/`: Argo CD app-of-apps, Applications (Traefik, cert-manager, OpenEBS ZFS-LocalPV, Headlamp, platform), values, CA ClusterIssuer, StorageClass `bedrock-zfs`
+- `make smoke-test` (`tests/smoke-test.sh`, `k8s/smoke/test.yaml`)
+
 ## [v0.12.1] - 09 Dec 2026
 
 ### Added

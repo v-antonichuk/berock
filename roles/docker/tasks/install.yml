@@ -25,6 +25,7 @@
   ansible.builtin.command: gpg --show-keys --with-colons /etc/apt/keyrings/docker.asc
   register: docker_key
   changed_when: false
+  check_mode: false
 
 - name: Refuse a key that is not the pinned Docker release key
   ansible.builtin.assert:

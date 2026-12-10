@@ -1,0 +1,13 @@
+---
+global:
+  domain: argocd.bedrock.avpit.net
+configs:
+  params:
+    server.insecure: true
+server:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: bedrock-ca
+    tls: true
