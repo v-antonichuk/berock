@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.20.0] - 10 Dec 2026
+
+### Added
+- Argo CD app `portainer`: Portainer Business Edition 2.45.5 (chart 245.5.0) at `portainer.bedrock.<domain>`, `bedrock-ca` TLS, ClusterIP only, data on `bedrock-zfs-retain`
+- ADR 0009; Portainer in `docs/ui-map.md` and `docs/runbooks/cluster-access.md`
+
 ## [v0.19.2] - 10 Dec 2026
 
 ### Changed

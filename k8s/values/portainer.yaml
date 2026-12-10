@@ -1,0 +1,30 @@
+---
+# Portainer Business Edition (ADR 0009); license is entered in the UI.
+enterpriseEdition:
+  enabled: true
+  image:
+    repository: portainer/portainer-ee
+    tag: 2.45.5
+    pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+trusted_origins:
+  enabled: true
+  domains: portainer.bedrock.avpit.net
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: bedrock-ca
+  hosts:
+    - host: portainer.bedrock.avpit.net
+      paths:
+        - path: /
+  tls:
+    - secretName: portainer-tls
+      hosts:
+        - portainer.bedrock.avpit.net
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: bedrock-zfs-retain

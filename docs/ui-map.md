@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Argo CD | `https://argocd.bedrock.avpit.net` | GitOps sync of cluster add-ons | live |
 | Headlamp | `https://headlamp.bedrock.avpit.net` | Kubernetes cluster browsing | live |
+| Portainer BE | `https://portainer.bedrock.avpit.net` | App catalog and installs for user apps (Kubernetes; Docker later via agent) | live (ADR 0009) |
 | Traefik | ports 80/443 on `<node-ip>` | Ingress routing | live (no dashboard exposed) |
 | Console | `https://<node-ip>:8443` (LAN only) | Server stats, pools, datasets, shares, disks, cluster status (read-only v0.1); writes planned (ADR 0005) | live, `docs/runbooks/console.md` |
 | Dockge | `:5001` (LAN only) | Compose stacks in `/opt/stacks` | planned |

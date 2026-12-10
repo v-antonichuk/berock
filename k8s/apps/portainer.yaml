@@ -1,0 +1,27 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portainer
+  namespace: bedrock-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: default
+  sources:
+    - repoURL: https://portainer.github.io/k8s/
+      chart: portainer
+      targetRevision: 245.5.0
+      helm:
+        valueFiles:
+          - $values/k8s/values/portainer.yaml
+    - repoURL: https://github.com/v-antonichuk/berock.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bedrock-system
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true

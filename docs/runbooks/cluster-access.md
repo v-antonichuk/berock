@@ -38,6 +38,14 @@ Headlamp has no username or password; paste a token into "ID token". The token i
 ssh <admin>@<node-ip> "sudo k3s kubectl -n bedrock-system create token headlamp --duration=24h"
 ```
 
+## Portainer first login
+
+Open `https://portainer.bedrock.<domain>` within 5 minutes of the pod starting, create the admin user, then enter the license. If it says the instance timed out:
+
+```
+ssh <admin>@<node-ip> "sudo k3s kubectl -n bedrock-system rollout restart deploy/portainer"
+```
+
 ## Syncing infrastructure apps
 
 Traefik, cert-manager, OpenEBS and `platform` sync manually (`prune: false`); Ansible only bootstraps them once. After a change to `k8s/values/*.yaml` or a chart version, review the diff in Argo CD and click Sync.
