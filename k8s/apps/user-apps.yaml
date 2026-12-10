@@ -7,7 +7,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "4"
 spec:
-  project: default
+  project: user-apps
   source:
     repoURL: https://github.com/v-antonichuk/berock.git
     targetRevision: main

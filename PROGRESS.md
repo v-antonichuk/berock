@@ -1,6 +1,6 @@
 # Progress
 
-Status at v0.19.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
+Status at v0.19.1 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
 
 ## Done and verified on `bedrock-01`
 

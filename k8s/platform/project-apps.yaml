@@ -25,3 +25,21 @@ spec:
       kind: ResourceQuota
     - group: ""
       kind: LimitRange
+---
+# Parent of k8s/apps/user/: may create Argo CD Applications only (ADR 0008).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: user-apps
+  namespace: bedrock-system
+spec:
+  description: Parent app for k8s/apps/user (Applications only)
+  sourceRepos:
+    - https://github.com/v-antonichuk/berock.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: bedrock-system
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application

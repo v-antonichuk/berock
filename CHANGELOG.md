@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.19.1] - 10 Dec 2026
+
+### Security
+- Parent app `user-apps` moved to AppProject `user-apps` (Argo CD Applications only, no cluster objects)
+- `tests/check-user-apps.py` in `make lint` and CI: user Applications must use project `apps` and namespace `bedrock-apps` or `app-*`
+
 ## [v0.19.0] - 10 Dec 2026
 
 ### Added

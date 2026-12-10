@@ -11,6 +11,7 @@ setup:
 lint:
 	$(BIN)/yamllint .
 	$(BIN)/ansible-lint
+	$(BIN)/python tests/check-user-apps.py
 
 syntax:
 	$(BIN)/ansible-playbook site.yml --syntax-check
