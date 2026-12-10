@@ -1,0 +1,29 @@
+---
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ bedrock_timezone }}"
+
+- name: Install sudo and time sync
+  ansible.builtin.apt:
+    name: [sudo, chrony]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Allow admin user to use sudo without a password
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/90-bedrock-admin
+    content: "{{ bedrock_admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  when: bedrock_admin_sudo_nopasswd | bool
+
+- name: Harden SSH
+  ansible.builtin.include_tasks: ssh.yml
+  when: bedrock_ssh_harden | bool

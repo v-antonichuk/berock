@@ -1,0 +1,30 @@
+---
+- name: Read admin authorized_keys
+  ansible.builtin.slurp:
+    src: "/home/{{ bedrock_admin_user }}/.ssh/authorized_keys"
+  register: bootstrap_authorized_keys
+  failed_when: false
+
+- name: Refuse to disable passwords without a key in place
+  ansible.builtin.assert:
+    that:
+      - bootstrap_authorized_keys.content is defined
+      - (bootstrap_authorized_keys.content | b64decode) is search('^(ssh-|ecdsa-|sk-)', multiline=True)
+    fail_msg: >-
+      No public key in /home/{{ bedrock_admin_user }}/.ssh/authorized_keys. Run ssh-copy-id first, or set
+      bedrock_ssh_harden=false. Hardening now would lock you out.
+    quiet: true
+
+- name: Write sshd drop-in (first value wins, so 00- precedes defaults)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-bedrock.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      PubkeyAuthentication yes
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload sshd

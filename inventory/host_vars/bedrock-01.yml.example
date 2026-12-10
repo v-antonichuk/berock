@@ -1,0 +1,7 @@
+---
+# Copy to bedrock-01.yml (gitignored; repo is public). Every CHANGE_ME must be replaced.
+bedrock_lan_ip: CHANGE_ME      # reserved address, e.g. from your router's DHCP reservation
+bedrock_lan_cidr: CHANGE_ME    # LAN network, e.g. 192.168.1.0/24
+bedrock_nic: CHANGE_ME         # `ip -br a` on the Node
+bedrock_admin_user: CHANGE_ME  # the user created in the Debian installer
+bedrock_timezone: CHANGE_ME    # IANA name, e.g. Europe/Berlin

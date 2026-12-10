@@ -1,0 +1,38 @@
+---
+- name: Require every Node variable to be set
+  ansible.builtin.assert:
+    that:
+      - item.value | string | length > 0
+      - item.value | string != 'CHANGE_ME'
+    fail_msg: "{{ item.key }} is unset; fill it in inventory/host_vars/{{ inventory_hostname }}.yml"
+    quiet: true
+  loop: "{{ _required | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  vars:
+    _required:
+      bedrock_lan_ip: "{{ bedrock_lan_ip | default('') }}"
+      bedrock_lan_cidr: "{{ bedrock_lan_cidr | default('') }}"
+      bedrock_nic: "{{ bedrock_nic | default('') }}"
+      bedrock_admin_user: "{{ bedrock_admin_user | default('') }}"
+      bedrock_timezone: "{{ bedrock_timezone | default('') }}"
+
+- name: Require Debian 13
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Debian'
+      - ansible_facts['distribution_major_version'] == '13'
+    fail_msg: >-
+      Bedrock targets Debian 13 (trixie), found
+      {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
+    quiet: true
+
+- name: Require declared NIC and IP to match the Node
+  ansible.builtin.assert:
+    that:
+      - bedrock_nic in ansible_facts['interfaces']
+      - ansible_facts[bedrock_nic]['ipv4']['address'] | default('') == bedrock_lan_ip
+    fail_msg: >-
+      Declared {{ bedrock_nic }}/{{ bedrock_lan_ip }} does not match the Node. Fix inventory or the DHCP
+      reservation before any firewall, exporter or k3s change.
+    quiet: true

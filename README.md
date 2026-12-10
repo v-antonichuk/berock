@@ -1,0 +1,17 @@
+# Bedrock
+
+Ansible project that configures a Debian 13 homelab Node as a NAS (ZFS, Samba, NFS), a Docker host and a single-node k3s cluster with monitoring. Run from your own machine (the Control node); Nodes are never configured by hand. See [CONTEXT.md](CONTEXT.md) for terms and [docs/adr](docs/adr) for decisions.
+
+## Status
+
+v0.1.0: skeleton plus `preflight` and `bootstrap` (hostname, timezone, sudo, SSH hardening). ZFS, NAS, Docker, k3s and monitoring land in later releases.
+
+## Quick start
+
+1. Install Debian 13 minimal on the OS disk. Create an admin user, tick "SSH server", leave the pool disks alone.
+2. Reserve the Node's address in your router, then from your machine run `ssh-copy-id <admin>@<node-ip>`.
+3. `make setup`
+4. `cp inventory/host_vars/bedrock-01.yml.example inventory/host_vars/bedrock-01.yml` and fill in the values. This file is gitignored because the repo is public.
+5. `make ping`, then `make check` (dry run with diff), then `make apply`.
+
+A second `make apply` must report no changes.

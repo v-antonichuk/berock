@@ -1,0 +1,5 @@
+---
+bedrock_base_domain: avpit.net
+bedrock_cluster_name: bedrock-k8s
+bedrock_admin_sudo_nopasswd: true
+bedrock_ssh_harden: true

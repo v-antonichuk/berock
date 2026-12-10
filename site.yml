@@ -1,0 +1,9 @@
+---
+- name: Configure Bedrock Nodes
+  hosts: bedrock
+  become: true
+  roles:
+    - role: preflight
+      tags: [preflight]
+    - role: bootstrap
+      tags: [bootstrap]

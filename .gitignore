@@ -1,0 +1,8 @@
+.venv/
+.collections/
+*.retry
+inventory/host_vars/*.yml
+!inventory/host_vars/*.yml.example
+.env
+*.secrets
+.DS_Store

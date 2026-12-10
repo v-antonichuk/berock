@@ -1,0 +1,26 @@
+# Bedrock
+
+Single-site homelab platform: NAS, container host and Kubernetes on bare-metal Debian machines, configured entirely from this repo.
+
+## Language
+
+**Bedrock**:
+The whole platform and this repo. Names the project, not a machine.
+
+**Node**:
+One machine in Bedrock, named `bedrock-NN` (first is `bedrock-01`).
+
+**Control node**:
+The operator's Mac, where Ansible runs. It pushes configuration to Nodes over SSH; Nodes never pull.
+
+**Cluster**:
+The k3s Kubernetes cluster spanning Nodes, named `bedrock-k8s`.
+
+**Console**:
+The planned management web app (TrueNAS-style) for Nodes. Read-only first; config changes go through Git and Ansible, never directly to the Node.
+
+**Source of truth**:
+The Git repo. Node configuration is only changed by running Ansible from the Control node.
+
+**Pool**:
+The ZFS pool `data` on a Node.

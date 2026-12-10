@@ -1,0 +1,3 @@
+---
+# Single place for pinned versions (k3s, exporters + SHA-256, chart versions). Filled in per deliverable.
+bedrock_versions: {}
