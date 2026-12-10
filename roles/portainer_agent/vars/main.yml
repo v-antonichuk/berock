@@ -1,0 +1,7 @@
+---
+portainer_agent_dir: /opt/bedrock/portainer-agent
+portainer_agent_secret: /root/.bedrock-secrets/portainer-agent
+portainer_agent_image: >-
+  portainer/agent:{{ bedrock_versions.portainer_agent }}@{{ bedrock_versions.portainer_agent_digest }}
+portainer_agent_port: 9001
+portainer_agent_kubeconfig: /etc/rancher/k3s/k3s.yaml

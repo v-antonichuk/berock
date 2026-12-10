@@ -1,0 +1,28 @@
+---
+- name: Check that the cluster is up
+  ansible.builtin.command: k3s kubectl get node {{ inventory_hostname }}
+  register: portainer_agent_cluster
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  environment:
+    KUBECONFIG: "{{ portainer_agent_kubeconfig }}"
+
+- name: Warn loudly when the cluster is down
+  ansible.builtin.debug:
+    msg: "WARNING: the cluster is not reachable; Portainer does not get the agent secret this run."
+  when: portainer_agent_cluster.rc != 0
+
+- name: Store the secret as portainer-agent-secret in bedrock-system
+  ansible.builtin.shell: |
+    set -o pipefail
+    k3s kubectl -n bedrock-system create secret generic portainer-agent-secret \
+      --from-file=secret={{ portainer_agent_secret }} --dry-run=client -o yaml \
+      | k3s kubectl apply -f -
+  args:
+    executable: /bin/bash
+  register: portainer_agent_k8s
+  changed_when: portainer_agent_k8s.stdout is search('created|configured')
+  when: portainer_agent_cluster.rc == 0 and not ansible_check_mode
+  environment:
+    KUBECONFIG: "{{ portainer_agent_kubeconfig }}"

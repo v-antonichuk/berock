@@ -1,0 +1,16 @@
+---
+- name: Check that Docker is running
+  ansible.builtin.command: docker info --format '{{ "{{" }}.ServerVersion{{ "}}" }}'
+  register: portainer_agent_docker
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn loudly when Docker is not running
+  ansible.builtin.debug:
+    msg: "WARNING: Docker is not running; the Portainer agent is not installed this run."
+  when: portainer_agent_docker.rc != 0
+
+- name: Install the agent
+  ansible.builtin.include_tasks: install.yml
+  when: portainer_agent_docker.rc == 0

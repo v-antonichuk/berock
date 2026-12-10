@@ -84,3 +84,13 @@
 **Symptom**: `failed to build server ... trusted_origin: "portainer.bedrock.<domain>"`.
 **Cause**: Portainer 2.45 parses `--trusted-origins` as URLs; the chart's bare-host example is rejected.
 **Fix**: `trusted_origins.domains: https://portainer.bedrock.<domain>` in `k8s/values/portainer.yaml`.
+
+## Problem: Portainer "License key is expired or revoked"
+**Symptom**: the license is refused on setup.
+**Cause**: the key itself (old subscription or reissued key); clock and outbound access were fine.
+**Fix**: get the current key from the Portainer account; the setup screen also needs the setup token from the pod log (runbook).
+
+## Problem: Portainer agent port 9001 open to the LAN
+**Symptom**: `nc -z <node-ip> 9001` succeeds from the LAN although ufw has no rule for it.
+**Cause**: Portainer's wizard manifest `portainer-agent-k8s-lb` creates a LoadBalancer; k3s servicelb DNATs node port 9001 before ufw and also hides the host Docker agent.
+**Fix**: `kubectl delete ns portainer; kubectl delete clusterrolebinding portainer-crb-clusteradmin`; use environment `local` for the cluster.

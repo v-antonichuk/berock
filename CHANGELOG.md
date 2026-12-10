@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.21.0] - 10 Dec 2026
+
+### Added
+- `portainer_agent` role: Portainer agent 2.45.5 (digest-pinned) for the host Docker engine, host network on 9001, reachable from pods only
+- `AGENT_SECRET` generated on the Node, shared with Portainer through Secret `portainer-agent-secret`
+- Reboot test checks the `portainer-agent` container
+- Runbook: Portainer setup token, Docker environment
+
+### Removed
+- In-cluster Portainer agent applied from the Portainer wizard (namespace `portainer`): LoadBalancer exposed cluster-admin on LAN 9001 and captured the host agent's port
+
 ## [v0.20.1] - 10 Dec 2026
 
 ### Fixed

@@ -1,0 +1,60 @@
+---
+- name: Create directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /root/.bedrock-secrets, mode: "0700" }
+    - { path: "{{ portainer_agent_dir }}", mode: "0700" }
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Generate the agent secret once (stays on the Node)
+  ansible.builtin.shell: |
+    set -o pipefail
+    umask 077
+    head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > {{ portainer_agent_secret }}
+  args:
+    executable: /bin/bash
+    creates: "{{ portainer_agent_secret }}"
+
+- name: Read the agent secret
+  ansible.builtin.slurp:
+    src: "{{ portainer_agent_secret }}"
+  register: portainer_agent_secret_raw
+  no_log: true
+  when: not ansible_check_mode
+
+- name: Write the agent environment
+  ansible.builtin.copy:
+    content: "AGENT_SECRET={{ portainer_agent_secret_raw.content | b64decode }}\n"
+    dest: "{{ portainer_agent_dir }}/agent.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when: not ansible_check_mode
+  notify: Restart portainer agent
+
+- name: Write the compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: "{{ portainer_agent_dir }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart portainer agent
+
+- name: Start the agent
+  ansible.builtin.command: docker compose up -d --wait
+  args:
+    chdir: "{{ portainer_agent_dir }}"
+  register: portainer_agent_up
+  changed_when: portainer_agent_up.stderr is search('Created|Recreated|Started')
+  when: not ansible_check_mode
+
+- name: Share the secret with Portainer in the cluster
+  ansible.builtin.include_tasks: cluster.yml

@@ -1,0 +1,13 @@
+---
+# Managed by Ansible (roles/portainer_agent). Host network: reachable from pods
+# (ufw allows 10.42.0.0/16), not from the LAN (ufw default deny). ADR 0009.
+services:
+  portainer-agent:
+    image: {{ portainer_agent_image }}
+    container_name: portainer-agent
+    restart: unless-stopped
+    network_mode: host
+    env_file: agent.env
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - {{ bedrock_docker_root }}/volumes:/var/lib/docker/volumes

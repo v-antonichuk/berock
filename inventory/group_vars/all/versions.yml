@@ -21,3 +21,5 @@ bedrock_versions:
   smartctl_exporter_sha256: "32ff269f2ca5708e2aa8209c715192efcc32f87bd575cae50a76d391a484976e"
   console: "0.1.1"
   console_sha256: "05d786ab2c3d7d38ab32b876cc524a18df5c8afde341cfb8dc059cf22c32856c"
+  portainer_agent: "2.45.5"
+  portainer_agent_digest: "sha256:e6415d010372784d42693789b3d5f4931aa7d5edf9fa2fd3490755fedb0325da"

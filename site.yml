@@ -45,3 +45,5 @@
       tags: [monitoring]
     - role: console
       tags: [console]
+    - role: portainer_agent
+      tags: [portainer_agent]

@@ -70,6 +70,15 @@
       changed_when: false
       failed_when: reboot_docker.stdout != 'zfs ' + bedrock_docker_root
 
+    - name: Portainer agent is running
+      ansible.builtin.command: docker inspect -f '{{ "{{" }}.State.Running{{ "}}" }}' portainer-agent
+      register: reboot_portainer_agent
+      changed_when: false
+      failed_when: reboot_portainer_agent.stdout != 'true'
+      retries: 6
+      delay: 10
+      until: reboot_portainer_agent.stdout == 'true'
+
     - name: DOCKER-USER restricts to the LAN
       ansible.builtin.command: iptables -S DOCKER-USER
       register: reboot_docker_user

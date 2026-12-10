@@ -1,6 +1,6 @@
 # Progress
 
-Status at v0.20.1 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
+Status at v0.21.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
 
 ## Done and verified on `bedrock-01`
 
@@ -16,7 +16,7 @@ Status at v0.20.1 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANG
 | Kubernetes | k3s v1.37.3 single node, data and kubelet on the apps pool; Helm; Argo CD app-of-apps | node Ready, Argo apps Synced and Healthy after reboot |
 | Cluster add-ons | Traefik, cert-manager with local CA, OpenEBS ZFS-LocalPV (`bedrock-zfs` default), Headlamp | HTTPS to Argo CD and Headlamp; `make smoke-test` passes |
 | App catalogs | Argo CD repositories TrueCharts and bjw-s, AppProject `apps`, app `user-apps` (`k8s/apps/user/`), StorageClass `bedrock-zfs-retain` (ADR 0008) | TrueCharts jellyfin 26.1.0 and bjw-s app-template 5.4.0 render in project `apps`; destination `kube-system` refused; `user-apps` Synced/Healthy |
-| Portainer | Business Edition 2.45.5 via Argo CD, `portainer.bedrock.<domain>`, data on `bedrock-zfs-retain` (ADR 0009) | VERIFY |
+| Portainer | Business Edition 2.45.5 via Argo CD, `portainer.bedrock.<domain>`, data on `bedrock-zfs-retain`; host Docker through `portainer_agent` (ADR 0009) | license applied; agent reachable from pods (`/ping` 204), not from the LAN; second apply 0 changes |
 | NAS | Samba (SMB3, 445, no guest) and NFSv4 (2049, `root_squash`), LAN-only; shares `media` (rw), `backups` (ro) | exports published after reboot; no login tested |
 | Monitoring | Prometheus 3.16 (15d / 20 GB), node_exporter, zfs_exporter, smartctl_exporter, dockerd and k3s/cAdvisor metrics; all on `127.0.0.1` | all host and k3s targets up; pool health, SMART status for nvme0, nvme1, sda; about 430 MB RAM |
 | Console | Bedrock Console v0.1.1 (own repo `bedrock-console`, Go): read-only overview (host stats, 24 h charts, pools, scrub age, SMART, Docker, cluster), storage, shares, cluster pages; HTTPS `:8443` LAN-only with a Bedrock CA cert; one admin, argon2id, CSRF, lockout | login from the Mac with CA validation; all pages read with 0 errors; sandbox exposure 1.8; 43 MB RAM |

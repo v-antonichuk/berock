@@ -40,11 +40,15 @@ ssh <admin>@<node-ip> "sudo k3s kubectl -n bedrock-system create token headlamp 
 
 ## Portainer first login
 
-Open `https://portainer.bedrock.<domain>` within 5 minutes of the pod starting, create the admin user, then enter the license. If it says the instance timed out:
+Open `https://portainer.bedrock.<domain>` within 5 minutes of the pod starting. The setup screen asks for a setup token: `ssh <admin>@<node-ip> "sudo k3s kubectl -n bedrock-system logs deploy/portainer | grep -o 'setup_token=[0-9a-f]*'"`. Create the admin user, then enter the license. If it says the instance timed out:
 
 ```
 ssh <admin>@<node-ip> "sudo k3s kubectl -n bedrock-system rollout restart deploy/portainer"
 ```
+
+## Portainer environments
+
+The cluster is environment `local` (Portainer runs in it); do not apply the wizard's agent manifest. Host Docker: *Environments → Add → Docker Standalone → Agent*, address `<node-ip>:9001`.
 
 ## Syncing infrastructure apps
 

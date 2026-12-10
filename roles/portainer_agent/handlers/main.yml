@@ -1,0 +1,7 @@
+---
+- name: Restart portainer agent
+  ansible.builtin.command: docker compose up -d --force-recreate --wait
+  args:
+    chdir: "{{ portainer_agent_dir }}"
+  changed_when: true
+  when: not ansible_check_mode

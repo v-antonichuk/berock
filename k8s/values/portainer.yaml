@@ -28,3 +28,11 @@ persistence:
   enabled: true
   size: 10Gi
   storageClass: bedrock-zfs-retain
+# Shared with the host Docker agent; the Secret is created by Ansible
+# (roles/portainer_agent) from /root/.bedrock-secrets, never stored in Git.
+extraEnv:
+  - name: AGENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: portainer-agent-secret
+        key: secret
