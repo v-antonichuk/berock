@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.6.0] - 09 Dec 2026
+
+### Added
+- `playbooks/fast-disk-create.yml`: opt-in wipe of a by-id disk into an ext4 `bedrock-fast` filesystem at `/srv/fast`
+- `fast_storage` mounts it on later runs and warns loudly while it does not exist
+- `parted` in base packages
+
 ## [v0.5.0] - 09 Dec 2026
 
 ### Added

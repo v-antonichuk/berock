@@ -28,3 +28,6 @@
     fstype: none
     opts: bind
     state: mounted
+
+- name: Mount the dedicated fast disk when it exists
+  ansible.builtin.include_tasks: fast_disk.yml

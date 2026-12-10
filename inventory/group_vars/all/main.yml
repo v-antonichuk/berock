@@ -9,6 +9,8 @@ bedrock_service_user: bedrock
 bedrock_service_id: 1500
 bedrock_fast_dir: /home/bedrock-data
 bedrock_stacks_dir: /opt/stacks
+bedrock_ssd_mount: /srv/fast
+bedrock_fast_label: bedrock-fast
 bedrock_zfs_pool: data
 bedrock_zfs_arc_max_gib: 8
 bedrock_zfs_datasets:
