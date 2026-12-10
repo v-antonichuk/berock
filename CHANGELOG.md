@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.12.0] - 09 Dec 2026
+
+### Added
+- ZFS pool `apps` on `nvme0n1` with datasets for engine (docker, k3s, k8s-volumes), appdata, stacks; `playbooks/apps-pool-create.yml` (opt-in wipe + create)
+- `apps_backup` role: nightly local syncoid from `apps` to `data/backups/apps`
+- `zfs_datasets` role is reusable per pool; sanoid covers `apps` datasets once the pool exists
+
+### Changed
+- Docker uses the `zfs` storage driver on `apps/engine/docker`; guard requires the dataset mounted
+- ADR 0004 replaced (`0004-apps-zfs-pool-on-ssd.md`); OpenEBS ZFS-LocalPV is back for PVCs
+
+### Removed
+- ext4 `apps_storage` role, `apps-disk-create.yml`, rsync `ssd_backup` role
+
 ## [v0.11.0] - 09 Dec 2026
 
 ### Changed

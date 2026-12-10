@@ -1,7 +1,7 @@
 ---
 - name: Check whether the pool exists
-  ansible.builtin.command: zpool list -H -o name {{ bedrock_zfs_pool }}
-  register: zfs_datasets_pool
+  ansible.builtin.command: zpool list -H -o name {{ zfs_datasets_pool_name }}
+  register: zfs_datasets_pool_check
   changed_when: false
   failed_when: false
   check_mode: false
@@ -9,40 +9,40 @@
 - name: Warn loudly when the pool is missing
   ansible.builtin.debug:
     msg: >-
-      WARNING: pool '{{ bedrock_zfs_pool }}' does not exist, so datasets were NOT created.
-      Create it once with playbooks/zfs-create-pool.yml (see docs/runbooks/create-pool.md).
-  when: zfs_datasets_pool.rc != 0
+      WARNING: pool '{{ zfs_datasets_pool_name }}' does not exist, so datasets were NOT created.
+      Create it with its opt-in playbook (docs/runbooks/create-pool.md, docs/storage-layout.md).
+  when: zfs_datasets_pool_check.rc != 0
 
 - name: Configure datasets
-  when: zfs_datasets_pool.rc == 0
+  when: zfs_datasets_pool_check.rc == 0
   block:
     - name: Check whether the pool root is mounted
-      ansible.builtin.command: zfs get -H -o value mounted {{ bedrock_zfs_pool }}
+      ansible.builtin.command: zfs get -H -o value mounted {{ zfs_datasets_pool_name }}
       register: zfs_datasets_mounted
       changed_when: false
       check_mode: false
 
     - name: Mount the pool root first (else child mountpoints land on the OS disk)
-      ansible.builtin.command: zfs mount {{ bedrock_zfs_pool }}
+      ansible.builtin.command: zfs mount {{ zfs_datasets_pool_name }}
       changed_when: true
       when: zfs_datasets_mounted.stdout | trim == 'no'
 
     - name: Pool-wide defaults
       community.general.zfs:
-        name: "{{ bedrock_zfs_pool }}"
+        name: "{{ zfs_datasets_pool_name }}"
         state: present
         extra_zfs_properties:
           compression: zstd
           atime: "off"
-          mountpoint: "{{ bedrock_pool_mount }}"
+          mountpoint: "{{ zfs_datasets_mount }}"
 
     - name: Create datasets
       community.general.zfs:
-        name: "{{ bedrock_zfs_pool }}/{{ item.name }}"
+        name: "{{ zfs_datasets_pool_name }}/{{ item.name }}"
         state: present
         extra_zfs_properties:
           mountpoint: "{{ item.mountpoint }}"
-      loop: "{{ bedrock_zfs_datasets }}"
+      loop: "{{ zfs_datasets_list }}"
       loop_control:
         label: "{{ item.name }}"
 
@@ -53,6 +53,6 @@
         owner: "{{ item.owner }}"
         group: "{{ item.group }}"
         mode: "{{ item.mode }}"
-      loop: "{{ bedrock_zfs_datasets }}"
+      loop: "{{ zfs_datasets_list }}"
       loop_control:
         label: "{{ item.name }}"

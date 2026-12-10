@@ -1,16 +1,17 @@
 ---
-- name: Look for the Docker data directory on the apps disk
-  ansible.builtin.stat:
-    path: "{{ bedrock_docker_root }}"
-  register: docker_root_dir
+- name: Check that the Docker dataset is mounted on the apps pool
+  ansible.builtin.command: mountpoint -q {{ bedrock_docker_root }}
+  register: docker_root_mount
+  changed_when: false
+  failed_when: false
+  check_mode: false
 
-- name: Warn loudly and skip when the apps disk is missing (Docker must never fall back to /var)
+- name: Warn loudly and skip when the apps pool is missing (Docker must never fall back to /var)
   ansible.builtin.debug:
     msg: >-
-      WARNING: {{ bedrock_docker_root }} missing (apps disk not created or not mounted),
-      so Docker was NOT installed.
-  when: not docker_root_dir.stat.exists
+      WARNING: {{ bedrock_docker_root }} is not a mounted dataset (apps pool not created), so Docker was NOT installed.
+  when: docker_root_mount.rc != 0
 
 - name: Install and configure Docker
   ansible.builtin.include_tasks: install.yml
-  when: docker_root_dir.stat.exists
+  when: docker_root_mount.rc == 0

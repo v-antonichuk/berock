@@ -13,6 +13,13 @@
     group: root
     mode: "0755"
 
+- name: Check whether the apps pool exists (its datasets are only listed once it does)
+  ansible.builtin.command: zpool list -H -o name {{ bedrock_apps_pool }}
+  register: sanoid_apps_pool
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
 - name: Write the snapshot policy
   ansible.builtin.copy:
     dest: /etc/sanoid/sanoid.conf
@@ -24,6 +31,16 @@
               use_template = bulk
       [{{ bedrock_zfs_pool }}/backups]
               use_template = active
+
+      {% if sanoid_apps_pool.rc == 0 %}
+      [{{ bedrock_apps_pool }}/appdata]
+              use_template = active
+      [{{ bedrock_apps_pool }}/stacks]
+              use_template = active
+      [{{ bedrock_apps_pool }}/engine/k8s-volumes]
+              use_template = active
+              recursive = yes
+      {% endif %}
 
       [template_active]
               hourly = 24

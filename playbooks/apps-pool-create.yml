@@ -1,0 +1,106 @@
+---
+# DESTRUCTIVE and opt-in. site.yml never runs this. Erases the disk and creates the ZFS pool for Docker/cluster data.
+#   ansible-playbook playbooks/apps-pool-create.yml -e apps_disk=/dev/disk/by-id/nvme-... [--check]
+- name: Erase a disk and create the Bedrock apps ZFS pool
+  hosts: bedrock
+  become: true
+  gather_facts: false
+  vars_prompt:
+    - name: confirm_wipe
+      prompt: Type the by-id NAME of the disk (text after /dev/disk/by-id/) to ERASE it; anything else aborts
+      private: false
+  tasks:
+    - name: Require an explicit by-id disk
+      ansible.builtin.assert:
+        that:
+          - apps_disk is defined
+          - apps_disk is match('^/dev/disk/by-id/.+')
+        fail_msg: pass -e apps_disk=/dev/disk/by-id/<name>
+        quiet: true
+
+    - name: Check whether the apps pool already exists
+      ansible.builtin.command: zpool list -H -o name {{ bedrock_apps_pool }}
+      register: apps_pool_exists
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Nothing to do when it exists
+      ansible.builtin.meta: end_host
+      when: apps_pool_exists.rc == 0
+
+    - name: Resolve the disk
+      ansible.builtin.command: readlink -f {{ apps_disk }}
+      register: apps_resolved
+      changed_when: false
+      check_mode: false
+
+    - name: Gather the disk type, mounts and partitions
+      ansible.builtin.command: lsblk -nrpo NAME,TYPE,MOUNTPOINTS {{ apps_resolved.stdout }}
+      register: apps_layout
+      changed_when: false
+      check_mode: false
+
+    - name: Check ZFS pool membership
+      ansible.builtin.command: zpool status -P
+      register: apps_zpool
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Refuse whole disks that are mounted, swapped on, in a pool, or not a disk
+      ansible.builtin.assert:
+        that:
+          - (apps_layout.stdout_lines | first).split(' ')[1] == 'disk'
+          - apps_layout.stdout_lines | select('search', ' /') | list | length == 0
+          - apps_layout.stdout_lines | select('search', '\\[SWAP\\]') | list | length == 0
+          - apps_resolved.stdout not in apps_zpool.stdout
+        fail_msg: "{{ apps_resolved.stdout }} has mounted or swap partitions, is in a ZFS pool, or is not a whole disk"
+        quiet: true
+
+    - name: Show exactly what will be destroyed
+      ansible.builtin.command: lsblk -o NAME,SIZE,FSTYPE,LABEL {{ apps_resolved.stdout }}
+      register: apps_plan
+      changed_when: false
+      check_mode: false
+
+    - name: Print the plan
+      ansible.builtin.debug:
+        msg: >-
+          {{ ['WILL ERASE ' ~ apps_disk ~ ' (' ~ apps_resolved.stdout ~ ') and create pool ' ~ bedrock_apps_pool
+          ~ ' at ' ~ bedrock_apps_mount] + apps_plan.stdout_lines }}
+
+    - name: Require the typed confirmation
+      ansible.builtin.assert:
+        that: confirm_wipe == (apps_disk | basename)
+        fail_msg: Confirmation did not match. Nothing was changed.
+        quiet: true
+      when: not ansible_check_mode
+
+    - name: Erase and create the pool
+      when: not ansible_check_mode
+      vars:
+        apps_children: >-
+          {{ apps_layout.stdout_lines | select('search', ' part ') | map('split', ' ') | map('first') | list }}
+      block:
+        - name: Erase signatures on partitions, then on the disk
+          ansible.builtin.command: wipefs --all --force {{ item }}
+          loop: "{{ apps_children + [apps_resolved.stdout] }}"
+          changed_when: true
+
+        - name: Create the pool
+          ansible.builtin.command:
+            argv: >-
+              {{ ['zpool', 'create', '-o', 'ashift=12', '-o', 'autotrim=on', '-O', 'compression=zstd',
+              '-O', 'atime=off', '-O', 'acltype=posixacl', '-O', 'xattr=sa', '-O', 'dnodesize=auto',
+              '-O', 'mountpoint=' ~ bedrock_apps_mount, bedrock_apps_pool, apps_disk] }}
+          changed_when: true
+
+        - name: Show the new pool
+          ansible.builtin.command: zpool status {{ bedrock_apps_pool }}
+          register: apps_status
+          changed_when: false
+
+        - name: Print pool status
+          ansible.builtin.debug:
+            var: apps_status.stdout_lines

@@ -13,15 +13,23 @@
       tags: [firewall]
     - role: service_account
       tags: [service_account]
-    - role: apps_storage
-      tags: [apps_storage]
-    - role: docker
-      tags: [docker]
     - role: zfs
       tags: [zfs]
     - role: zfs_datasets
+      vars:
+        zfs_datasets_pool_name: "{{ bedrock_zfs_pool }}"
+        zfs_datasets_mount: "{{ bedrock_pool_mount }}"
+        zfs_datasets_list: "{{ bedrock_zfs_datasets }}"
       tags: [zfs_datasets]
+    - role: zfs_datasets
+      vars:
+        zfs_datasets_pool_name: "{{ bedrock_apps_pool }}"
+        zfs_datasets_mount: "{{ bedrock_apps_mount }}"
+        zfs_datasets_list: "{{ bedrock_apps_datasets }}"
+      tags: [zfs_datasets, apps_datasets]
+    - role: docker
+      tags: [docker]
     - role: sanoid
       tags: [sanoid]
-    - role: ssd_backup
-      tags: [ssd_backup]
+    - role: apps_backup
+      tags: [apps_backup]

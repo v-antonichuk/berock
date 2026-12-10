@@ -66,6 +66,8 @@
     content: |
       {
         "data-root": "{{ bedrock_docker_root }}",
+        "storage-driver": "zfs",
+        "storage-opts": ["zfs.fsname={{ bedrock_apps_pool }}/engine/docker"],
         "features": { "containerd-snapshotter": false },
         "log-driver": "json-file",
         "log-opts": { "max-size": "10m", "max-file": "3" },
@@ -82,7 +84,7 @@
     mode: "0755"
   loop: [docker, containerd]
 
-- name: Never start Docker or containerd without the apps disk mounted
+- name: Never start Docker or containerd without the Docker dataset mounted
   ansible.builtin.copy:
     dest: "/etc/systemd/system/{{ item }}.service.d/10-bedrock-mount.conf"
     owner: root
@@ -90,7 +92,7 @@
     mode: "0644"
     content: |
       [Unit]
-      RequiresMountsFor={{ bedrock_apps_mount }}
+      RequiresMountsFor={{ bedrock_docker_root }}
   loop: [docker, containerd]
   notify: Reload systemd and restart docker
 
@@ -117,7 +119,7 @@
   changed_when: false
   check_mode: false
 
-- name: Fail if Docker is not on the apps disk
+- name: Fail if Docker is not on the apps pool
   ansible.builtin.assert:
     that: docker_live_root.stdout | trim == bedrock_docker_root
     fail_msg: "Docker root is {{ docker_live_root.stdout }}, expected {{ bedrock_docker_root }}"

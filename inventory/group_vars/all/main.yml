@@ -7,32 +7,37 @@ bedrock_alert_email: ""
 bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500
-bedrock_stacks_dir: /opt/stacks
 
-# Apps disk (ext4 on nvme0n1): all Docker and Kubernetes data. Engine internals are hidden under .engine.
+# Apps pool (ZFS on nvme0n1): all Docker and Kubernetes data. Engine internals sit under a hidden mountpoint.
+bedrock_apps_pool: apps
 bedrock_apps_mount: /mnt/apps
-bedrock_apps_label: bedrock-apps
 bedrock_engine_dir: /mnt/apps/.engine
 bedrock_docker_root: /mnt/apps/.engine/docker
 bedrock_k3s_data_dir: /mnt/apps/.engine/k3s
 bedrock_k8s_volumes_dir: /mnt/apps/.engine/k8s-volumes
 bedrock_appdata_dir: /mnt/apps/appdata
-bedrock_stacks_src: /mnt/apps/stacks
+bedrock_apps_datasets:
+  - { name: engine, mountpoint: /mnt/apps/.engine, owner: root, group: root, mode: "0700" }
+  - { name: engine/docker, mountpoint: /mnt/apps/.engine/docker, owner: root, group: root, mode: "0710" }
+  - { name: engine/k3s, mountpoint: /mnt/apps/.engine/k3s, owner: root, group: root, mode: "0755" }
+  - { name: engine/k8s-volumes, mountpoint: /mnt/apps/.engine/k8s-volumes, owner: root, group: root, mode: "0755" }
+  - name: appdata
+    mountpoint: /mnt/apps/appdata
+    owner: "{{ bedrock_service_user }}"
+    group: "{{ bedrock_service_user }}"
+    mode: "0755"
+  - name: stacks
+    mountpoint: /opt/stacks
+    owner: "{{ bedrock_service_user }}"
+    group: "{{ bedrock_service_user }}"
+    mode: "0755"
 
 # Pool (HDD): media and backups only
 bedrock_zfs_pool: data
 bedrock_pool_mount: /mnt/data
-bedrock_backup_dest: /mnt/data/backups/apps
 bedrock_syncoid_target: ""
 bedrock_zfs_arc_max_gib: 8
 bedrock_zfs_datasets:
-  - name: media
-    mountpoint: /mnt/data/media
-    owner: root
-    group: root
-    mode: "0755"
-  - name: backups
-    mountpoint: /mnt/data/backups
-    owner: root
-    group: root
-    mode: "0755"
+  - { name: media, mountpoint: /mnt/data/media, owner: root, group: root, mode: "0755" }
+  - { name: backups, mountpoint: /mnt/data/backups, owner: root, group: root, mode: "0755" }
+  - { name: backups/apps, mountpoint: /mnt/data/backups/apps, owner: root, group: root, mode: "0755" }

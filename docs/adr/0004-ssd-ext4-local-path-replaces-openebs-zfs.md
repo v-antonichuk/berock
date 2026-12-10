@@ -1,7 +1,0 @@
-# Docker and Kubernetes data on a dedicated apps SSD (ext4, local-path); the HDD pool holds only media and backups
-
-The original brief put PVCs on ZFS via OpenEBS ZFS-LocalPV (`data/k8s`, HDD). The operator requires all Docker and Kubernetes data on a separate SSD and the HDD pool only for media and backups. `nvme0n1` (477 GB, 1% worn) becomes one ext4 filesystem labelled `bedrock-apps` at `/mnt/apps`, laid out like TrueNAS: engine internals hidden and root-only under `.engine/` (`docker`, `k3s`, `k8s-volumes`), user data in `appdata/` and `stacks/` owned by the `bedrock` service account. The pool mounts at `/mnt/data`. k3s's built-in local-path-provisioner serves PVCs from `.engine/k8s-volumes`. Parents are root-owned deliberately: an unprivileged owner of a parent could swap a daemon directory for a symlink that a root daemon would follow.
-
-Rejected: ZFS-LocalPV on the HDD pool (violates the requirement); the OS disk's 95 GB `/home` (tried and dropped: smallest, 10% worn, shared failure domain with the OS); a ZFS pool on the SSD (two filesystems on one disk, ARC contention); `/srv/fast` (named for a speed class, not a purpose).
-
-Consequences: no ZFS snapshots for app data; a nightly rsync mirrors it into `/mnt/data/backups/apps`, which sanoid snapshots. The disk is created only by the opt-in `playbooks/apps-disk-create.yml`, never by `site.yml`. `nvme0n1` held an old CasaOS install, copied to `/mnt/data/backups/casaos-nvme0n1` before erasure.

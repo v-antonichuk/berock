@@ -1,0 +1,77 @@
+---
+- name: Check whether the apps pool exists
+  ansible.builtin.command: zpool list -H -o name {{ bedrock_apps_pool }}
+  register: apps_backup_pool
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install the replication script (apps pool to the HDD pool, local syncoid)
+  ansible.builtin.copy:
+    dest: /usr/local/sbin/bedrock-apps-backup
+    owner: root
+    group: root
+    mode: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      dest={{ bedrock_zfs_pool }}/backups/apps
+      for src in appdata stacks engine/k8s-volumes; do
+        /usr/sbin/syncoid --recursive --quiet "{{ bedrock_apps_pool }}/$src" "$dest/$(basename "$src")"
+      done
+
+- name: Install the replication service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/bedrock-apps-backup.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Replicate apps pool data to the HDD pool
+      RequiresMountsFor={{ bedrock_apps_mount }} {{ bedrock_pool_mount }}/backups
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/bedrock-apps-backup
+  register: apps_backup_service
+
+- name: Install the replication timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/bedrock-apps-backup.timer
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Nightly apps pool replication
+      [Timer]
+      OnCalendar=*-*-* 03:30:00
+      Persistent=true
+      [Install]
+      WantedBy=timers.target
+  register: apps_backup_timer
+
+- name: Warn loudly until the apps pool exists
+  ansible.builtin.debug:
+    msg: "WARNING: pool '{{ bedrock_apps_pool }}' does not exist, so the nightly replication timer is NOT enabled."
+  when: apps_backup_pool.rc != 0
+
+- name: Enable the timer once there is something to replicate
+  ansible.builtin.systemd:
+    name: bedrock-apps-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: "{{ apps_backup_service.changed or apps_backup_timer.changed }}"
+  when:
+    - apps_backup_pool.rc == 0
+    - not (ansible_check_mode and (apps_backup_service.changed or apps_backup_timer.changed))
+
+- name: Keep the timer off while the apps pool is missing
+  ansible.builtin.systemd:
+    name: bedrock-apps-backup.timer
+    enabled: false
+    state: stopped
+    daemon_reload: "{{ apps_backup_service.changed or apps_backup_timer.changed }}"
+  when:
+    - apps_backup_pool.rc != 0
+    - not (ansible_check_mode and (apps_backup_service.changed or apps_backup_timer.changed))

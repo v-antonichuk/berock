@@ -1,4 +1,7 @@
-# Create the ZFS pool
+# Create the ZFS pools
+
+Pool `apps` (SSD): see `docs/storage-layout.md`, `playbooks/apps-pool-create.yml`. Pool `data` (HDD) below.
+
 
 `site.yml` never creates a pool. This is the only play that runs `zpool create`.
 
