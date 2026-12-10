@@ -29,6 +29,7 @@
     content: |
       [{{ bedrock_zfs_pool }}/media]
               use_template = bulk
+              recursive = yes
       [{{ bedrock_zfs_pool }}/backups]
               use_template = active
 

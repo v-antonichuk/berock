@@ -13,4 +13,6 @@ The Console keeps desired state in `/etc/bedrock/console/state.yaml` (on a snaps
 
 Rejected: the Console as sole owner like TrueNAS (Ansible would lose idempotent rebuilds of the platform); the Console committing to Git (see above); Cockpit (ADR 0001's plan, dropped by the operator).
 
+Datasets (Console v0.2.0, bedrock v0.22.0): ZFS itself is the state, so no `state.yaml` entry is needed; the helper's policy (`console_protected`, `console_reserved`) is derived from the Ansible inventory, and `data/backups` is reserved as well as `apps/engine` because syncoid owns its children.
+
 Consequences: supersedes ADR 0001 for user objects. The `media` and `backups` shares and datasets stay in Ansible until the Console can adopt them; adoption moves them out of `bedrock_nas_shares` in one release. Rebuilding a Node needs `state.yaml` back from a snapshot or backup.

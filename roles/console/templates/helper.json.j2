@@ -1,0 +1,14 @@
+{{ {
+  "socket": console_helper_socket,
+  "client_uid": console_uid | int,
+  "client_gid": console_gid | int,
+  "pools": [bedrock_zfs_pool, bedrock_apps_pool],
+  "protected": console_protected,
+  "reserved": console_reserved,
+  "presets": {
+    "share": {"user": "root", "group": bedrock_nas_group, "mode": "2775"},
+    "private": {"user": "root", "group": "root", "mode": "0750"},
+    "appdata": {"user": bedrock_service_user, "group": bedrock_service_user, "mode": "0755"}
+  },
+  "etab_path": "/var/lib/nfs/etab"
+} | to_nice_json(indent=2) }}

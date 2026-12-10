@@ -57,6 +57,9 @@
 - name: Cluster identity and TLS certificate
   ansible.builtin.include_tasks: cluster.yml
 
+- name: Privileged helper for dataset changes
+  ansible.builtin.include_tasks: helper.yml
+
 - name: Write the config
   ansible.builtin.template:
     src: config.json.j2

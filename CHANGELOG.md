@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.22.0] - 10 Dec 2026
+
+### Added
+- Console v0.2.0: create, edit and delete datasets from the Storage page
+- `bedrock-console-helper` (root, Unix socket, accepts only the `console` user) with policy `/etc/bedrock-console/helper.json`: pools, Ansible-owned datasets, reserved `apps/engine` and `data/backups`, permission presets
+- Reboot test checks `bedrock-console-helper`
+
+### Changed
+- sanoid snapshots children of `data/media` (`recursive = yes`)
+
 ## [v0.21.0] - 10 Dec 2026
 
 ### Added

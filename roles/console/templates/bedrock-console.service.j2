@@ -1,8 +1,8 @@
 [Unit]
-Description=Bedrock Console (read-only management UI)
+Description=Bedrock Console (management UI; changes go through bedrock-console-helper)
 Documentation=https://github.com/v-antonichuk/bedrock-console
-Wants=network-online.target prometheus.service
-After=network-online.target zfs.target prometheus.service
+Wants=network-online.target prometheus.service bedrock-console-helper.service
+After=network-online.target zfs.target prometheus.service bedrock-console-helper.service
 
 [Service]
 User=console
@@ -10,7 +10,7 @@ Group=console
 ExecStart=/usr/local/bin/bedrock-console serve -config {{ console_dir }}/config.json
 Restart=on-failure
 RestartSec=5s
-# Sandbox: reads only. /dev/zfs is the one device it needs (zfs and zpool list).
+# Sandbox: reads only; changes go to the root helper's socket. /dev/zfs is the one device it needs.
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 AmbientCapabilities=

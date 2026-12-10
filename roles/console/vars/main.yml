@@ -7,3 +7,12 @@ console_release: "bedrock-console-{{ console_version }}.linux-amd64"
 console_url: >-
   https://github.com/v-antonichuk/bedrock-console/releases/download/v{{ console_version }}/{{ console_release }}.tar.gz
 console_hostname: "console.bedrock.{{ bedrock_base_domain }}"
+console_helper_socket: /run/bedrock-console/helper.sock
+# Subtrees the Console never touches (ADR 0005): container engine internals and backup replicas.
+console_reserved:
+  - "{{ bedrock_apps_pool }}/engine"
+  - "{{ bedrock_zfs_pool }}/backups"
+# Datasets Ansible owns: no edit or delete from the Console; children allowed.
+console_protected: >-
+  {{ (bedrock_zfs_datasets | map(attribute='name') | map('regex_replace', '^', bedrock_zfs_pool ~ '/') | list)
+     + (bedrock_apps_datasets | map(attribute='name') | map('regex_replace', '^', bedrock_apps_pool ~ '/') | list) }}

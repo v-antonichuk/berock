@@ -1,0 +1,28 @@
+[Unit]
+Description=Bedrock Console privileged helper (dataset changes, ADR 0005)
+Documentation=https://github.com/v-antonichuk/bedrock-console/blob/main/docs/adr/0002-privileged-helper.md
+After=zfs.target
+Before=bedrock-console.service
+
+[Service]
+ExecStart=/usr/local/bin/bedrock-console helper -policy {{ console_dir }}/helper.json
+Restart=on-failure
+RestartSec=5s
+RuntimeDirectory=bedrock-console
+RuntimeDirectoryMode=0755
+# Runs as root. No mount-namespace options (ProtectSystem, PrivateTmp, ProtectKernelTunables,
+# ProtectControlGroups...): datasets it mounts must appear on the host.
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_CHOWN CAP_FOWNER CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @mount
+
+[Install]
+WantedBy=multi-user.target
