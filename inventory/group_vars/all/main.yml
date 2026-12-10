@@ -7,6 +7,8 @@ bedrock_alert_email: ""
 bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500
+bedrock_fast_dir: /home/bedrock-data
+bedrock_stacks_dir: /opt/stacks
 bedrock_zfs_pool: data
 bedrock_zfs_arc_max_gib: 8
 bedrock_zfs_datasets:
@@ -24,11 +26,6 @@ bedrock_zfs_datasets:
     mountpoint: /data/backups
     owner: root
     group: root
-    mode: "0755"
-  - name: stacks
-    mountpoint: /opt/stacks
-    owner: "{{ bedrock_service_user }}"
-    group: "{{ bedrock_service_user }}"
     mode: "0755"
   - name: appdata
     mountpoint: /data/appdata

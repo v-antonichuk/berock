@@ -19,6 +19,9 @@ The k3s Kubernetes cluster spanning Nodes, named `bedrock-k8s`.
 **Service account**:
 The `bedrock` user (fixed UID/GID 1500). Owns application data on the Pool and is the identity containers run as. Cannot log in and has no admin rights; administration is done by the admin user.
 
+**Fast storage**:
+SSD-backed directory on a Node for small, frequently changed data such as compose stacks. Distinct from the Pool, which is HDD-backed.
+
 **Console**:
 The planned management web app (TrueNAS-style) for Nodes. Read-only first; config changes go through Git and Ansible, never directly to the Node.
 

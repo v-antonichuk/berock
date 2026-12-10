@@ -1,0 +1,30 @@
+---
+- name: Create the SSD-backed data directory on the /home partition
+  ansible.builtin.file:
+    path: "{{ bedrock_fast_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create the stacks directory owned by the service account
+  ansible.builtin.file:
+    path: "{{ bedrock_fast_dir }}/stacks"
+    state: directory
+    owner: "{{ bedrock_service_user }}"
+    group: "{{ bedrock_service_user }}"
+    mode: "0755"
+
+- name: Ensure the stacks mountpoint exists without setting an owner (bind mount shares the directory above)
+  ansible.builtin.file:
+    path: "{{ bedrock_stacks_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Bind-mount the stacks directory at its conventional path
+  ansible.posix.mount:
+    path: "{{ bedrock_stacks_dir }}"
+    src: "{{ bedrock_fast_dir }}/stacks"
+    fstype: none
+    opts: bind
+    state: mounted

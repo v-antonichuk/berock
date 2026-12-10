@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.5.0] - 09 Dec 2026
+
+### Added
+- `fast_storage` role: SSD-backed `/home/bedrock-data/stacks` bind-mounted at `/opt/stacks`
+- `docs/storage-layout.md`
+
+### Changed
+- Stacks moved off ZFS (`data/stacks` removed from `bedrock_zfs_datasets`)
+
 ## [v0.4.2] - 09 Dec 2026
 
 ### Fixed
