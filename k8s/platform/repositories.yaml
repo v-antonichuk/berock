@@ -1,0 +1,40 @@
+# Argo CD repositories (ADR 0008). Public sources, so no credentials here;
+# private repositories get their Secret from Ansible, never from Git.
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-bedrock
+  namespace: bedrock-system
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: bedrock
+  type: git
+  url: https://github.com/v-antonichuk/berock.git
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-truecharts
+  namespace: bedrock-system
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: truecharts
+  type: helm
+  enableOCI: "true"
+  url: oci.trueforge.org/truecharts
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-bjw-s
+  namespace: bedrock-system
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: bjw-s
+  type: helm
+  enableOCI: "true"
+  url: ghcr.io/bjw-s-labs/helm

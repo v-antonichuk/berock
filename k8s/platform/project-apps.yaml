@@ -1,0 +1,27 @@
+# Project for user-installed services (ADR 0008): only registered sources,
+# only workload namespaces, no cluster-scoped objects except Namespace.
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: bedrock-system
+spec:
+  description: User services from TrueCharts, bjw-s app-template or this repo
+  sourceRepos:
+    - https://github.com/v-antonichuk/berock.git
+    - oci.trueforge.org/truecharts
+    - ghcr.io/bjw-s-labs/helm
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: bedrock-apps
+    - server: https://kubernetes.default.svc
+      namespace: app-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange

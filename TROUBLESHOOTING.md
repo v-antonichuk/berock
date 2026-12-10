@@ -64,3 +64,18 @@
 **Symptom**: pool flagged on the Console overview.
 **Cause**: Debian's `zfsutils-linux` cron scrubs all pools on the second Sunday of the month; a new pool waits for the next one.
 **Fix**: none needed if the next second Sunday is close; otherwise `sudo zpool scrub <pool>`.
+
+## Problem: `*.bedrock.<domain>` does not open, or the bare node IP returns 404
+**Symptom**: the browser cannot find `argocd.bedrock.<domain>`; `https://<node-ip>/` answers 404.
+**Cause**: the name does not resolve on that device; Traefik routes by host name, so an IP alone matches no route.
+**Fix**: wildcard A record `*.bedrock.<domain>` → `<node-ip>` on the LAN resolver, or `/etc/hosts` lines per service.
+
+## Problem: Console at `https://console.bedrock.<domain>/` returns 404
+**Symptom**: 404 from Traefik.
+**Cause**: the Console runs on the host on port 8443, not behind Traefik on 443.
+**Fix**: open `https://console.bedrock.<domain>:8443`.
+
+## Problem: Chrome shows an error page for Headlamp or Argo CD
+**Symptom**: the page never loads; `curl` reports `unable to get local issuer certificate`.
+**Cause**: the device does not trust the Bedrock Local CA.
+**Fix**: import it as in `docs/runbooks/cluster-access.md` ("Trust the local CA"); on macOS `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain bedrock-ca.crt`, then restart the browser. Adding it prompts for the Mac password, not a Bedrock one.

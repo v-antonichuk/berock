@@ -30,6 +30,14 @@ ssh <admin>@<node-ip> "sudo k3s kubectl -n bedrock-system get secret argocd-init
 
 Change it in the UI, then delete that secret.
 
+## Headlamp token
+
+Headlamp has no username or password; paste a token into "ID token". The token is cluster-admin and expires:
+
+```
+ssh <admin>@<node-ip> "sudo k3s kubectl -n bedrock-system create token headlamp --duration=24h"
+```
+
 ## Syncing infrastructure apps
 
 Traefik, cert-manager, OpenEBS and `platform` sync manually (`prune: false`); Ansible only bootstraps them once. After a change to `k8s/values/*.yaml` or a chart version, review the diff in Argo CD and click Sync.

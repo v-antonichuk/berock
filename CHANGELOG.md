@@ -1,11 +1,23 @@
 # Changelog
 
+## [v0.19.0] - 10 Dec 2026
+
+### Added
+- Argo CD repositories TrueCharts (`oci.trueforge.org/truecharts`) and bjw-s (`ghcr.io/bjw-s-labs/helm`), declarative in `k8s/platform/repositories.yaml`
+- AppProject `apps`: registered sources only, namespaces `bedrock-apps` and `app-*`, Namespace as the only cluster object
+- App `user-apps` syncing `k8s/apps/user/`; template in its README
+- StorageClass `bedrock-zfs-retain` for app data
+- ADR 0008; Headlamp token command in `docs/runbooks/cluster-access.md`
+
+### Fixed
+- CHANGELOG headings for v0.17.0 and v0.18.0 restored
+
 ## [v0.18.1] - 10 Dec 2026
 
 ### Fixed
 - Console v0.1.1: browser logins were refused as "cross-origin request refused" (`Origin: null` under `Referrer-Policy: no-referrer`)
 
- - 10 Dec 2026
+## [v0.18.0] - 10 Dec 2026
 
 ### Added
 - `console` role: Bedrock Console v0.1.0 (read-only web UI, pinned and checksummed), `console` user, systemd sandbox, HTTPS on `:8443` LAN-only
@@ -19,7 +31,7 @@
 ### Changed
 - Node IP and admin user replaced with placeholders in `TASK.md` and runbooks
 
- - 10 Dec 2026
+## [v0.17.0] - 10 Dec 2026
 
 ### Added
 - `monitoring` role: Prometheus 3.16.0, node_exporter 1.13.1, zfs_exporter 2.5.2, smartctl_exporter 0.15.0 (pinned, checksummed, systemd, `127.0.0.1` only)
