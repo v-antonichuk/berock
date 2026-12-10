@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.12.1] - 09 Dec 2026
+
+### Added
+- `TASK.md`: brief revised to current decisions, with a status checklist
+
 ## [v0.12.0] - 09 Dec 2026
 
 ### Added
