@@ -8,25 +8,31 @@ bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500
 bedrock_stacks_dir: /opt/stacks
-bedrock_ssd_mount: /srv/fast
-bedrock_fast_label: bedrock-fast
-bedrock_docker_root: /srv/fast/docker
-bedrock_k3s_data_dir: /srv/fast/k3s
-bedrock_appdata_dir: /srv/fast/appdata
-bedrock_k8s_volumes_dir: /srv/fast/k8s-volumes
-bedrock_stacks_src: /srv/fast/stacks
-bedrock_backup_dest: /data/backups/fast
-bedrock_syncoid_target: ""
+
+# Apps disk (ext4 on nvme0n1): all Docker and Kubernetes data. Engine internals are hidden under .engine.
+bedrock_apps_mount: /mnt/apps
+bedrock_apps_label: bedrock-apps
+bedrock_engine_dir: /mnt/apps/.engine
+bedrock_docker_root: /mnt/apps/.engine/docker
+bedrock_k3s_data_dir: /mnt/apps/.engine/k3s
+bedrock_k8s_volumes_dir: /mnt/apps/.engine/k8s-volumes
+bedrock_appdata_dir: /mnt/apps/appdata
+bedrock_stacks_src: /mnt/apps/stacks
+
+# Pool (HDD): media and backups only
 bedrock_zfs_pool: data
+bedrock_pool_mount: /mnt/data
+bedrock_backup_dest: /mnt/data/backups/apps
+bedrock_syncoid_target: ""
 bedrock_zfs_arc_max_gib: 8
 bedrock_zfs_datasets:
   - name: media
-    mountpoint: /data/media
+    mountpoint: /mnt/data/media
     owner: root
     group: root
     mode: "0755"
   - name: backups
-    mountpoint: /data/backups
+    mountpoint: /mnt/data/backups
     owner: root
     group: root
     mode: "0755"

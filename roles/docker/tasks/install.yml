@@ -82,7 +82,7 @@
     mode: "0755"
   loop: [docker, containerd]
 
-- name: Never start Docker or containerd without the fast disk mounted
+- name: Never start Docker or containerd without the apps disk mounted
   ansible.builtin.copy:
     dest: "/etc/systemd/system/{{ item }}.service.d/10-bedrock-mount.conf"
     owner: root
@@ -90,7 +90,7 @@
     mode: "0644"
     content: |
       [Unit]
-      RequiresMountsFor={{ bedrock_ssd_mount }}
+      RequiresMountsFor={{ bedrock_apps_mount }}
   loop: [docker, containerd]
   notify: Reload systemd and restart docker
 
@@ -117,7 +117,7 @@
   changed_when: false
   check_mode: false
 
-- name: Fail if Docker is not on the fast disk
+- name: Fail if Docker is not on the apps disk
   ansible.builtin.assert:
     that: docker_live_root.stdout | trim == bedrock_docker_root
     fail_msg: "Docker root is {{ docker_live_root.stdout }}, expected {{ bedrock_docker_root }}"

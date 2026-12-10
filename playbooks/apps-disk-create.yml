@@ -1,7 +1,7 @@
 ---
 # DESTRUCTIVE and opt-in. site.yml never runs this.
-#   ansible-playbook playbooks/fast-disk-create.yml -e fast_disk=/dev/disk/by-id/nvme-... [--check]
-- name: Wipe a disk and turn it into the Bedrock fast-data filesystem
+#   ansible-playbook playbooks/apps-disk-create.yml -e apps_disk=/dev/disk/by-id/nvme-... [--check]
+- name: Wipe a disk and turn it into the Bedrock apps filesystem
   hosts: bedrock
   become: true
   gather_facts: false
@@ -10,14 +10,14 @@
       prompt: Type the by-id NAME of the disk (text after /dev/disk/by-id/) to ERASE it; anything else aborts
       private: false
   vars:
-    fd_label: "{{ bedrock_fast_label }}"
+    fd_label: "{{ bedrock_apps_label }}"
   tasks:
     - name: Require an explicit by-id disk
       ansible.builtin.assert:
         that:
-          - fast_disk is defined
-          - fast_disk is match('^/dev/disk/by-id/.+')
-        fail_msg: pass -e fast_disk=/dev/disk/by-id/<name>
+          - apps_disk is defined
+          - apps_disk is match('^/dev/disk/by-id/.+')
+        fail_msg: pass -e apps_disk=/dev/disk/by-id/<name>
         quiet: true
 
     - name: Check whether the fast filesystem already exists
@@ -32,7 +32,7 @@
       when: fd_existing.rc == 0
 
     - name: Resolve the disk
-      ansible.builtin.command: readlink -f {{ fast_disk }}
+      ansible.builtin.command: readlink -f {{ apps_disk }}
       register: fd_resolved
       changed_when: false
       check_mode: false
@@ -68,11 +68,11 @@
 
     - name: Print the plan
       ansible.builtin.debug:
-        msg: "{{ ['WILL ERASE ' ~ fast_disk ~ ' (' ~ fd_resolved.stdout ~ ')'] + fd_plan.stdout_lines }}"
+        msg: "{{ ['WILL ERASE ' ~ apps_disk ~ ' (' ~ fd_resolved.stdout ~ ')'] + fd_plan.stdout_lines }}"
 
     - name: Require the typed confirmation
       ansible.builtin.assert:
-        that: confirm_wipe == (fast_disk | basename)
+        that: confirm_wipe == (apps_disk | basename)
         fail_msg: Confirmation did not match. Nothing was changed.
         quiet: true
       when: not ansible_check_mode
@@ -112,7 +112,7 @@
 
         - name: Mount by label
           ansible.posix.mount:
-            path: "{{ bedrock_ssd_mount }}"
+            path: "{{ bedrock_apps_mount }}"
             src: "LABEL={{ fd_label }}"
             fstype: ext4
             opts: defaults,noatime,nofail

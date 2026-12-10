@@ -19,8 +19,8 @@ The k3s Kubernetes cluster spanning Nodes, named `bedrock-k8s`.
 **Service account**:
 The `bedrock` user (fixed UID/GID 1500). Owns application data on the Pool and is the identity containers run as. Cannot log in and has no admin rights; administration is done by the admin user.
 
-**Fast storage**:
-The dedicated SSD (`nvme0n1`) mounted at `/srv/fast`. Holds all Docker and Kubernetes data. Distinct from the Pool, which is HDD-backed and holds only media and backups.
+**Apps disk**:
+The dedicated SSD (`nvme0n1`) mounted at `/mnt/apps`. Holds all Docker and Kubernetes data. Distinct from the Pool, which is HDD-backed and holds only media and backups.
 
 **Console**:
 The planned management web app (TrueNAS-style) for Nodes. Read-only first; config changes go through Git and Ansible, never directly to the Node.
@@ -29,4 +29,4 @@ The planned management web app (TrueNAS-style) for Nodes. Read-only first; confi
 The Git repo. Node configuration is only changed by running Ansible from the Control node.
 
 **Pool**:
-The ZFS pool `data` on a Node.
+The ZFS pool `data` on a Node, mounted at `/mnt/data`.

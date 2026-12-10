@@ -34,6 +34,7 @@
         extra_zfs_properties:
           compression: zstd
           atime: "off"
+          mountpoint: "{{ bedrock_pool_mount }}"
 
     - name: Create datasets
       community.general.zfs:

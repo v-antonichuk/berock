@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.11.0] - 09 Dec 2026
+
+### Changed
+- TrueNAS-style layout: apps SSD at `/mnt/apps` (hidden root-only `.engine/` for docker, k3s, k8s-volumes; `appdata/`, `stacks/` for `bedrock`), pool at `/mnt/data`
+- Renamed `fast_storage` role to `apps_storage`, `fast-disk-create.yml` to `apps-disk-create.yml`, filesystem label to `bedrock-apps`
+- Nightly mirror now lands in `/mnt/data/backups/apps`
+- ADR 0004 and storage docs rewritten
+
 ## [v0.10.0] - 09 Dec 2026
 
 ### Added

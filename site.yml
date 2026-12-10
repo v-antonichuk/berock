@@ -13,8 +13,8 @@
       tags: [firewall]
     - role: service_account
       tags: [service_account]
-    - role: fast_storage
-      tags: [fast_storage]
+    - role: apps_storage
+      tags: [apps_storage]
     - role: docker
       tags: [docker]
     - role: zfs

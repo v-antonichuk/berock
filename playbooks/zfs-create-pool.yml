@@ -80,7 +80,7 @@
       ansible.builtin.debug:
         msg: >-
           zpool create -o ashift=12 -O compression=zstd -O atime=off -O acltype=posixacl -O xattr=sa
-          -O dnodesize=auto -O mountpoint=/{{ bedrock_zfs_pool }} {{ bedrock_zfs_pool }}
+          -O dnodesize=auto -O mountpoint={{ bedrock_pool_mount }} {{ bedrock_zfs_pool }}
           {{ 'mirror ' if pool_layout == 'mirror' else '' }}{{ pool_disks | join(' ') }}
 
     - name: Require the typed confirmation
@@ -95,7 +95,7 @@
         argv: >-
           {{ ['zpool', 'create', '-o', 'ashift=12', '-O', 'compression=zstd', '-O', 'atime=off',
               '-O', 'acltype=posixacl', '-O', 'xattr=sa', '-O', 'dnodesize=auto',
-              '-O', 'mountpoint=/' ~ bedrock_zfs_pool, bedrock_zfs_pool]
+              '-O', 'mountpoint=' ~ bedrock_pool_mount, bedrock_zfs_pool]
               + (['mirror'] if pool_layout == 'mirror' else []) + pool_disks }}
       changed_when: true
       when: not ansible_check_mode

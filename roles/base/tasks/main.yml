@@ -8,6 +8,8 @@
       - gnupg
       - htop
       - jq
+      - lsof
+      - psmisc
       - rsync
       - smartmontools
       - unattended-upgrades
