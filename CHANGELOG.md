@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.19.2] - 10 Dec 2026
+
+### Changed
+- `user-apps` sets `recurse: false` explicitly, matching the files `tests/check-user-apps.py` checks
+- PROGRESS: app catalog verification recorded
+
 ## [v0.19.1] - 10 Dec 2026
 
 ### Security
