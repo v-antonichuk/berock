@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.6.1] - 09 Dec 2026
+
+### Fixed
+- storage-layout wording: fast disk not yet erased
+
 ## [v0.6.0] - 09 Dec 2026
 
 ### Added

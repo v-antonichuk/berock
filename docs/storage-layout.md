@@ -3,7 +3,7 @@
 | Device | Size | Role | Notes |
 |---|---|---|---|
 | `nvme1n1` SK hynix BC501A | 119 GB | OS disk | 10% worn at 3 TB written. `/` 12G, `/var` 4G, `/tmp` 1.6G, swap 6G, `/home` 95G |
-| `nvme0n1` SPCC PCIe | 477 GB | fast data (`/srv/fast`) | 1% worn. Was a CasaOS install; copied to `data/backups/casaos-nvme0n1`, then erased by `playbooks/fast-disk-create.yml` |
+| `nvme0n1` SPCC PCIe | 477 GB | fast data (`/srv/fast`) | 1% worn. Was a CasaOS install; copied to `data/backups/casaos-nvme0n1`, to be erased by `playbooks/fast-disk-create.yml` (run by the operator) |
 | `sda` ST3000DM001 | 2.7 TB | ZFS pool `data` | Single disk, no redundancy, no replication target |
 
 ## Where things go
