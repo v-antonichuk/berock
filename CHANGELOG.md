@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.4.1] - 09 Dec 2026
+
+### Fixed
+- README status line typos
+
 ## [v0.4.0] - 09 Dec 2026
 
 ### Added
