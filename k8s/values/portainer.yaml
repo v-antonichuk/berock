@@ -10,7 +10,7 @@ service:
   type: ClusterIP
 trusted_origins:
   enabled: true
-  domains: portainer.bedrock.avpit.net
+  domains: https://portainer.bedrock.avpit.net
 ingress:
   enabled: true
   ingressClassName: traefik

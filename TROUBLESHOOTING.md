@@ -79,3 +79,8 @@
 **Symptom**: the page never loads; `curl` reports `unable to get local issuer certificate`.
 **Cause**: the device does not trust the Bedrock Local CA.
 **Fix**: import it as in `docs/runbooks/cluster-access.md` ("Trust the local CA"); on macOS `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain bedrock-ca.crt`, then restart the browser. Adding it prompts for the Mac password, not a Bedrock one.
+
+## Problem: Portainer pod in CrashLoopBackOff, "invalid url for trusted origin"
+**Symptom**: `failed to build server ... trusted_origin: "portainer.bedrock.<domain>"`.
+**Cause**: Portainer 2.45 parses `--trusted-origins` as URLs; the chart's bare-host example is rejected.
+**Fix**: `trusted_origins.domains: https://portainer.bedrock.<domain>` in `k8s/values/portainer.yaml`.

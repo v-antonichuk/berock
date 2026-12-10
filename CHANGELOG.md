@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.20.1] - 10 Dec 2026
+
+### Fixed
+- Portainer crash loop: `--trusted-origins` needs a full URL (`https://…`), not a bare host
+
 ## [v0.20.0] - 10 Dec 2026
 
 ### Added
