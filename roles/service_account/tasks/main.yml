@@ -1,0 +1,18 @@
+---
+- name: Create service group
+  ansible.builtin.group:
+    name: "{{ bedrock_service_user }}"
+    gid: "{{ bedrock_service_id }}"
+    system: true
+
+- name: Create service user (no login, no password, no SSH)
+  ansible.builtin.user:
+    name: "{{ bedrock_service_user }}"
+    uid: "{{ bedrock_service_id }}"
+    group: "{{ bedrock_service_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    password: "!"
+    create_home: false
+    home: /nonexistent
+    comment: Bedrock application data owner

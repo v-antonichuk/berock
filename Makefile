@@ -1,4 +1,4 @@
-.PHONY: setup lint syntax check apply ping
+.PHONY: setup lint syntax check first-run apply ping
 VENV := .venv
 BIN := $(VENV)/bin
 
@@ -20,6 +20,9 @@ ping:
 
 check:
 	$(BIN)/ansible-playbook site.yml --check --diff
+
+first-run:
+	$(BIN)/ansible-playbook site.yml --diff -e ansible_become_method=su --ask-become-pass
 
 apply:
 	$(BIN)/ansible-playbook site.yml --diff

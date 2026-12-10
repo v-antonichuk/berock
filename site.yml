@@ -7,3 +7,5 @@
       tags: [preflight]
     - role: bootstrap
       tags: [bootstrap]
+    - role: service_account
+      tags: [service_account]
