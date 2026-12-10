@@ -15,8 +15,14 @@ trap cleanup EXIT
 kube apply -f - <k8s/smoke/test.yaml
 kube -n bedrock-apps rollout status deploy/smoke --timeout=300s
 
-body=$(curl -fsS --max-time 15 -H "Host: $host" "http://$ip/")
-[[ $body == *bedrock-smoke-ok* ]] || { echo "FAIL: unexpected body: $body" >&2; exit 1; }
+# The first requests can 503 while Traefik learns the new Service; retry before failing.
+body=
+for _ in $(seq 1 15); do
+  body=$(curl -sS --max-time 10 -H "Host: $host" "http://$ip/" || true)
+  [[ $body == *bedrock-smoke-ok* ]] && break
+  sleep 2
+done
+[[ $body == *bedrock-smoke-ok* ]] || { echo "FAIL: not reachable through Traefik, last body: $body" >&2; exit 1; }
 echo "ok: reachable through Traefik ($host)"
 
 pv=$(kube -n bedrock-apps get pvc smoke-data -o jsonpath='{.spec.volumeName}')

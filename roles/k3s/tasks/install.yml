@@ -40,7 +40,7 @@
     mode: "0600"
     content: |
       cluster-init: true
-      write-kubeconfig-mode: "0644"
+      write-kubeconfig-mode: "0600"
       data-dir: {{ bedrock_k3s_data_dir }}
       node-name: {{ inventory_hostname }}
       node-ip: {{ bedrock_lan_ip }}

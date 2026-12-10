@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.14.0] - 09 Dec 2026
+
+### Added
+- One-time bootstrap sync for the manual-sync Argo CD apps (`argocd` role)
+- `docs/runbooks/cluster-access.md`, `docs/ui-map.md`; troubleshooting entries
+
+### Changed
+- k3s kubeconfig mode `0600` (was `0644` from the original brief; found by security review)
+- Smoke test retries the first request while Traefik learns the Service
+
 ## [v0.13.0] - 09 Dec 2026
 
 ### Added

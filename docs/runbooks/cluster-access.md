@@ -1,0 +1,35 @@
+# Cluster access
+
+## kubeconfig (mode 0600, root only)
+
+```
+ssh avp@192.168.0.190 'sudo cat /etc/rancher/k3s/k3s.yaml' \
+  | sed 's/127.0.0.1/192.168.0.190/; s/: default/: bedrock-k8s/; s/name: default/name: bedrock-k8s/' > ~/.kube/bedrock-k8s.yaml
+chmod 600 ~/.kube/bedrock-k8s.yaml && export KUBECONFIG=~/.kube/bedrock-k8s.yaml && kubectl get nodes
+```
+
+The API (6443) is reachable from the LAN only.
+
+## Trust the local CA (once per device)
+
+```
+ssh avp@192.168.0.190 "sudo k3s kubectl -n bedrock-system get secret bedrock-ca-secret -o jsonpath='{.data.ca\.crt}'" | base64 -d > bedrock-ca.crt
+```
+
+Import `bedrock-ca.crt` into the OS or browser trust store. Certificates are issued by cert-manager (`ClusterIssuer bedrock-ca`).
+
+## Names
+
+`*.bedrock.avpit.net` must resolve to `192.168.0.190` on your LAN resolver (one wildcard A record), or add `/etc/hosts` lines per service.
+
+## Argo CD admin password
+
+```
+ssh avp@192.168.0.190 "sudo k3s kubectl -n bedrock-system get secret argocd-initial-admin-secret -o jsonpath='{.data.password}'" | base64 -d
+```
+
+Change it in the UI, then delete that secret.
+
+## Syncing infrastructure apps
+
+Traefik, cert-manager, OpenEBS and `platform` sync manually (`prune: false`); Ansible only bootstraps them once. After a change to `k8s/values/*.yaml` or a chart version, review the diff in Argo CD and click Sync.

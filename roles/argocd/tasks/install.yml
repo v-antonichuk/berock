@@ -61,3 +61,6 @@
   ansible.builtin.command: k3s kubectl apply -f /etc/bedrock/root-app.yaml
   register: argocd_root
   changed_when: "'created' in argocd_root.stdout or 'configured' in argocd_root.stdout"
+
+- name: Bootstrap-sync the manual applications once
+  ansible.builtin.include_tasks: sync.yml

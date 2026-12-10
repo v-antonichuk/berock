@@ -15,6 +15,26 @@
 **Cause**: check mode does not install packages, so later tasks that need them cannot run.
 **Fix**: guard such tasks with a `stat` register (see `roles/firewall`) and skip restart handlers in check mode.
 
+## Problem: first request through Traefik returns 503
+**Symptom**: right after a deployment rolls out, curl returns 503, then 200 a few seconds later.
+**Cause**: Traefik has not yet learned the new Service endpoints.
+**Fix**: retry for ~30 s (`tests/smoke-test.sh` does). Persistent 503 means the Service has no endpoints: `kubectl get endpoints`.
+
+## Problem: Traefik logs "secret ...-tls does not exist" right after install
+**Symptom**: `Error configuring TLS` for Argo CD and Headlamp at first sync.
+**Cause**: Ingresses existed before cert-manager issued their certificates.
+**Fix**: none needed; it clears within seconds. Check `kubectl get certificate -A`.
+
+## Problem: `zfs set mountpoint` fails with "pool or dataset is busy"
+**Symptom**: moving a pool root while children have their own explicit mountpoints.
+**Cause**: the children stay mounted inside the parent.
+**Fix**: `zfs unmount -a`, set every mountpoint, `zfs mount -a`.
+
+## Problem: `kubectl logs` of a short-lived test pod is empty
+**Symptom**: pod reaches Succeeded in seconds, logs are empty.
+**Cause**: unknown; reproducible with one-shot `busybox` pods.
+**Fix**: run `sleep 300` and use `kubectl exec` for the checks.
+
 ## Problem: preflight fails with "X is unset"
 **Symptom**: `site.yml` stops on the first task naming a `bedrock_*` variable.
 **Cause**: `inventory/host_vars/bedrock-01.yml` is missing or still contains `CHANGE_ME`.

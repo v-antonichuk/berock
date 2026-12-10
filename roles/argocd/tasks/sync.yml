@@ -1,0 +1,40 @@
+---
+# Manual-sync apps get exactly one bootstrap sync here. After that, syncs are the operator's decision in the Argo CD UI.
+- name: Bootstrap-sync the infrastructure applications that nothing else depends on
+  ansible.builtin.shell: |
+    set -euo pipefail
+    app=application.argoproj.io/{{ item }}
+    phase=$(k3s kubectl -n bedrock-system get "$app" -o jsonpath='{.status.operationState.phase}')
+    if [ -z "$phase" ]; then
+      k3s kubectl -n bedrock-system patch "$app" --type merge -p '{"operation":{"sync":{}}}'
+      echo SYNCED
+    fi
+  args:
+    executable: /bin/bash
+  loop: [traefik, cert-manager, openebs-zfs-localpv]
+  register: argocd_sync_first
+  retries: 12
+  delay: 10
+  until: argocd_sync_first.rc == 0
+  changed_when: "'SYNCED' in argocd_sync_first.stdout"
+
+- name: Wait for cert-manager and OpenEBS (the platform app needs their CRDs)
+  ansible.builtin.command: >-
+    k3s kubectl -n bedrock-system wait application.argoproj.io/{{ item }}
+    --for=jsonpath='{.status.health.status}'=Healthy --timeout=600s
+  loop: [cert-manager, openebs-zfs-localpv]
+  changed_when: false
+
+- name: Bootstrap-sync the platform application (issuers, StorageClass)
+  ansible.builtin.shell: |
+    set -euo pipefail
+    app=application.argoproj.io/platform
+    phase=$(k3s kubectl -n bedrock-system get "$app" -o jsonpath='{.status.operationState.phase}')
+    if [ -z "$phase" ]; then
+      k3s kubectl -n bedrock-system patch "$app" --type merge -p '{"operation":{"sync":{}}}'
+      echo SYNCED
+    fi
+  args:
+    executable: /bin/bash
+  register: argocd_sync_platform
+  changed_when: "'SYNCED' in argocd_sync_platform.stdout"

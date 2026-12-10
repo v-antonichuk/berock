@@ -45,11 +45,10 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [x] `docker` (verified: zfs driver, root on apps pool, container runs), `sanoid`
 - [~] `apps_backup` (timer enabled; the first nightly run has not happened)
 - [ ] `nas` (Samba, NFS) and their firewall rules
-- [ ] Docker/k3s iptables interaction test and documented fix
 - [ ] NUT configured (needs UPS model); `syncoid_target`; SMTP relay
 
 **2. UIs**
-- [ ] Cockpit :9090 (LAN-firewalled), Dockge, Grafana dashboards "Bedrock ...", `docs/ui-map.md`
+- [~] `docs/ui-map.md` started (Argo CD, Headlamp live). [ ] Cockpit :9090 (LAN-firewalled), Dockge, Grafana dashboards "Bedrock ..."
 
 **3. Host metrics**
 - [ ] node_exporter, ZFS exporter, smartctl_exporter, cAdvisor/Docker metrics (pinned, checksummed, bound to the LAN IP, labelled `cluster=bedrock-k8s`, `node=bedrock-01`), scrape config, alert rules (pool, scrub, SMART, disk >80%, load, memory, failed units, NotReady)
@@ -58,15 +57,16 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [ ] kube-prometheus-stack values (resource limits, 15d retention + size cap, PVCs on `bedrock-zfs`), ServiceMonitors (Traefik, cert-manager, Argo CD, OpenEBS, sample app)
 
 **5. Cluster**
-- [~] `helm`, `k3s`, `argocd` roles; `k8s/` apps, values, platform (CA issuer, StorageClass `bedrock-zfs`): lint and `helm template` pass, dry run clean, **nothing applied to the Node**
-- [ ] `make smoke-test` (Ingress reachable, PVC is a ZFS dataset, cleanup), kubeconfig export docs
+- [x] `helm`, `k3s`, `argocd` roles applied: node Ready, six Argo apps Synced/Healthy, CA issuer, StorageClass `bedrock-zfs`, HTTPS to Argo CD and Headlamp
+- [x] `make smoke-test` passes (Ingress reachable, PVC is a ZFS dataset, cleanup); kubeconfig is 0600; `docs/runbooks/cluster-access.md`
+- [x] Docker + k3s coexistence: FORWARD policy DROP, yet pod DNS, Service-by-name and egress work
 
 **6. Add a node**
 - [ ] `add-node.sh`-equivalent playbook (agent or server), removal, storage caveat docs, VM test procedure (state what is untested)
 
 **Quality bar**
 - [x] yamllint, ansible-lint (production profile), `--syntax-check`, idempotency (second apply = 0 changes)
-- [~] `helm template` for all charts; `kubeconform`, shellcheck/shfmt, Molecule not yet in place
+- [~] `helm template` for all charts; `kubeconform`, shellcheck/shfmt, Molecule not yet in place (shellcheck is not installed locally)
 - [ ] README quick start complete, Mermaid architecture diagram, runbooks: pool degraded, node join, k3s upgrade, restore from snapshot
 - [ ] Reboot test (pools, mounts, Docker, k3s come back); change the root password (still a temporary value)
 
@@ -84,8 +84,8 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 | Item | Detail |
 |---|---|
 | No redundancy | Both pools are single disks; until `syncoid_target` is set, losing `sda` loses its snapshots and the replicated copy of app data |
-| k3s on ZFS | overlayfs passed a manual test (mount, write, whiteout, rename) but k3s docs do not document ZFS; fallback is an ext4 zvol for containerd |
-| Docker + UFW | Docker bypasses UFW; `DOCKER-USER` rules and the FORWARD-policy check are still to do |
+| k3s on ZFS | overlayfs works in practice (manual test, then real pods and PVCs); k3s docs do not document ZFS; fallback is an ext4 zvol for containerd |
+| Docker + UFW | Docker bypasses UFW for published ports; `DOCKER-USER` rules still to do when Dockge/stacks publish ports |
 | DNS and TLS | LAN resolver and DNS provider unknown; names resolve only once the operator adds the wildcard record |
 | Repo name | Remote is spelled `berock`; rename on GitHub if unintended |
 | OS SSD wear | `nvme1n1` is 10% worn; add SMART wear and `/home`, `/var` usage alerts |
