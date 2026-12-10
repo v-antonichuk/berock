@@ -1,0 +1,109 @@
+---
+- name: Install Samba and the NFS server
+  ansible.builtin.apt:
+    name: [samba, nfs-kernel-server]
+    state: present
+    cache_valid_time: 3600
+
+- name: Look for the installed daemons (absent in check mode before the install)
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: [/usr/bin/testparm, /usr/sbin/exportfs]
+  register: nas_bins
+
+- name: Create NAS users (Linux accounts only; no login, no shell, no password)
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: "{{ bedrock_nas_group }}"
+    append: true
+    shell: /usr/sbin/nologin
+    password: "!"
+    create_home: false
+    home: /nonexistent
+    comment: Bedrock NAS user
+  loop: "{{ bedrock_nas_users }}"
+
+- name: Warn when no NAS users are defined
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: bedrock_nas_users is empty, so nobody can log in to Samba (no guest access by design).
+      Add names in inventory/host_vars/bedrock-01.yml, run this role, then set each password:
+      sudo smbpasswd -a <user>
+  when: bedrock_nas_users | length == 0
+
+- name: Configure Samba
+  when: nas_bins.results[0].stat.exists
+  block:
+    - name: Write smb.conf (validated with testparm)
+      ansible.builtin.template:
+        src: smb.conf.j2
+        dest: /etc/samba/smb.conf
+        owner: root
+        group: root
+        mode: "0644"
+        validate: testparm -s %s
+      notify: Restart smbd
+
+    - name: Disable NetBIOS name service (SMB over TCP 445 only)
+      ansible.builtin.systemd_service:
+        name: nmbd
+        enabled: false
+        state: stopped
+        masked: true
+
+    - name: Enable smbd
+      ansible.builtin.systemd_service:
+        name: smbd
+        enabled: true
+        state: started
+
+- name: Configure NFS
+  when: nas_bins.results[1].stat.exists
+  block:
+    - name: NFSv4 only, TCP only (single port 2049)
+      ansible.builtin.copy:
+        dest: /etc/nfs.conf.d/bedrock.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [nfsd]
+          vers3=n
+          vers4=y
+          udp=n
+      notify: Restart nfs-server
+
+    - name: Ensure the exports.d directory exists
+      ansible.builtin.file:
+        path: /etc/exports.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write exports (LAN only, root_squash)
+      ansible.builtin.template:
+        src: exports.j2
+        dest: /etc/exports.d/bedrock.exports
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reexport
+
+    - name: Enable the NFS server
+      ansible.builtin.systemd_service:
+        name: nfs-server
+        enabled: true
+        state: started
+
+- name: Open SMB and NFS to the LAN only
+  community.general.ufw:
+    rule: allow
+    src: "{{ bedrock_lan_cidr }}"
+    port: "{{ item.port }}"
+    proto: tcp
+    comment: "bedrock: LAN {{ item.name }}"
+  loop:
+    - { name: SMB, port: "445" }
+    - { name: NFS, port: "2049" }
+  when: nas_bins.results[0].stat.exists

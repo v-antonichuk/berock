@@ -1,0 +1,17 @@
+---
+- name: Restart smbd
+  ansible.builtin.systemd_service:
+    name: smbd
+    state: restarted
+  when: not ansible_check_mode
+
+- name: Restart nfs-server
+  ansible.builtin.systemd_service:
+    name: nfs-server
+    state: restarted
+  when: not ansible_check_mode
+
+- name: Reexport
+  ansible.builtin.command: exportfs -ra
+  changed_when: true
+  when: not ansible_check_mode

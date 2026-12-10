@@ -8,6 +8,14 @@ bedrock_firewall_lan_tcp: [22]
 bedrock_service_user: bedrock
 bedrock_service_id: 1500
 
+# NAS: users are Linux accounts without login; Samba passwords are set by hand (smbpasswd -a). Names go in host_vars.
+bedrock_nas_group: bedrock-nas
+bedrock_nas_gid: 1600
+bedrock_nas_users: []
+bedrock_nas_shares:
+  - { name: media, path: /mnt/data/media, comment: Media library }
+  - { name: backups, path: /mnt/data/backups, comment: Backups (written by syncoid, read-only here), read_only: true }
+
 # Apps pool (ZFS on nvme0n1): all Docker and Kubernetes data. Engine internals sit under a hidden mountpoint.
 bedrock_apps_pool: apps
 bedrock_apps_mount: /mnt/apps
@@ -38,6 +46,6 @@ bedrock_pool_mount: /mnt/data
 bedrock_syncoid_target: ""
 bedrock_zfs_arc_max_gib: 8
 bedrock_zfs_datasets:
-  - { name: media, mountpoint: /mnt/data/media, owner: root, group: root, mode: "0755" }
+  - { name: media, mountpoint: /mnt/data/media, owner: root, group: "{{ bedrock_nas_group }}", mode: "2775" }
   - { name: backups, mountpoint: /mnt/data/backups, owner: root, group: root, mode: "0755" }
   - { name: backups/apps, mountpoint: /mnt/data/backups/apps, owner: root, group: root, mode: "0755" }

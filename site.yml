@@ -35,6 +35,8 @@
       tags: [k3s]
     - role: argocd
       tags: [argocd]
+    - role: nas
+      tags: [nas]
     - role: sanoid
       tags: [sanoid]
     - role: apps_backup

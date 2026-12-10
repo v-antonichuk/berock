@@ -5,3 +5,4 @@ bedrock_lan_cidr: CHANGE_ME    # LAN network, e.g. 192.168.1.0/24
 bedrock_nic: CHANGE_ME         # `ip -br a` on the Node
 bedrock_admin_user: CHANGE_ME  # the user created in the Debian installer
 bedrock_timezone: CHANGE_ME    # IANA name, e.g. Europe/Berlin
+bedrock_nas_users: []         # optional: names allowed on Samba, e.g. [alice]; then `sudo smbpasswd -a alice`

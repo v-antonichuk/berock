@@ -16,3 +16,9 @@
     create_home: false
     home: /nonexistent
     comment: Bedrock application data owner
+
+- name: Create NAS group (owns the shared media; created early so datasets can use it)
+  ansible.builtin.group:
+    name: "{{ bedrock_nas_group }}"
+    gid: "{{ bedrock_nas_gid }}"
+    system: true

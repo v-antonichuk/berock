@@ -1,0 +1,4 @@
+# Managed by Ansible (roles/nas). NFSv4, LAN only, root squashed. Client UIDs are not mapped.
+{% for share in bedrock_nas_shares if share.nfs | default(true) %}
+{{ share.path }} {{ bedrock_lan_cidr }}({{ 'ro' if share.read_only | default(false) else 'rw' }},sync,no_subtree_check,root_squash)
+{% endfor %}

@@ -44,7 +44,7 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [x] `zfs` (OpenZFS 2.3.9 DKMS, ARC 8 GiB), `zfs_datasets` (per pool), pools `data` (adopted) and `apps` (created)
 - [x] `docker` (verified: zfs driver, root on apps pool, container runs), `sanoid`
 - [~] `apps_backup` (timer enabled; the first nightly run has not happened)
-- [ ] `nas` (Samba, NFS) and their firewall rules
+- [x] `nas` (Samba SMB3 445, NFSv4 2049, LAN-only UFW; verified listening/exports; no users yet, so no login test)
 - [ ] NUT configured (needs UPS model); `syncoid_target`; SMTP relay
 
 **2. UIs**

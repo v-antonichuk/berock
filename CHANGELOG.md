@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.15.0] - 10 Dec 2026
+
+### Added
+- `nas` role: Samba (SMB3, port 445 only, no guest, no NetBIOS) and NFSv4 (TCP 2049, `root_squash`), both LAN-only in UFW
+- `bedrock_nas_users`, `bedrock_nas_shares`, group `bedrock-nas` (GID 1600); shares `media` (rw) and `backups` (ro)
+
+### Changed
+- `media` dataset is `root:bedrock-nas` mode `2775`
+- `zfs_datasets` ownership task tolerates a group created in the same run during check mode
+
 ## [v0.14.0] - 09 Dec 2026
 
 ### Added

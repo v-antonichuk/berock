@@ -44,3 +44,8 @@
 **Symptom**: key login fails, password login disabled.
 **Cause**: `00-bedrock.conf` disabled passwords while the key was not in `authorized_keys`.
 **Fix**: log in at the console, delete `/etc/ssh/sshd_config.d/00-bedrock.conf`, `systemctl reload ssh`, run `ssh-copy-id`. The role refuses to harden without a key, so this means the key was removed afterwards.
+
+## Problem: a config change does not take effect after a failed run
+**Symptom**: the file on the Node is correct but the daemon still runs the old config (e.g. smbd listening on 139).
+**Cause**: handlers are dropped when the play fails after notifying; the next run sees no change and does not notify again.
+**Fix**: restart the service by hand once (`sudo systemctl restart smbd`), then re-run `make apply`.

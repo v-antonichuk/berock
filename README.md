@@ -4,7 +4,7 @@ Ansible project that configures a Debian 13 homelab Node as a NAS (ZFS, Samba, N
 
 ## Status
 
-v0.14.0: `preflight`, `bootstrap` (hostname, timezone, sudo, SSH hardening), `service_account`, `base` (packages, unattended-upgrades, smartd, NUT stub), `firewall` (UFW), `zfs`, `zfs_datasets`, `sanoid`, `apps_backup`, `docker`, `helm`, `k3s` and `argocd` (single-node cluster with Traefik, cert-manager, OpenEBS ZFS-LocalPV and Headlamp via Argo CD). See `TASK.md` for status and `docs/runbooks/cluster-access.md`. NAS (Samba/NFS), Docker, k3s and monitoring land in later releases.
+v0.15.0: `preflight`, `bootstrap` (hostname, timezone, sudo, SSH hardening), `service_account`, `base` (packages, unattended-upgrades, smartd, NUT stub), `firewall` (UFW), `zfs`, `zfs_datasets`, `nas` (Samba, NFSv4), `sanoid`, `apps_backup`, `docker`, `helm`, `k3s` and `argocd` (single-node cluster with Traefik, cert-manager, OpenEBS ZFS-LocalPV and Headlamp via Argo CD). See `TASK.md` for status and `docs/runbooks/cluster-access.md`. Cockpit/Dockge and monitoring land in later releases. NAS logins: add names to `bedrock_nas_users` in host_vars, apply, then `sudo smbpasswd -a <user>` on the Node.
 
 ## Quick start
 
