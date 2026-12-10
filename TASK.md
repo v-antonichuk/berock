@@ -7,7 +7,7 @@ Reproducible, idempotent setup of a single-site homelab on bare-metal Debian 13 
 | Item | Value |
 |---|---|
 | Repo | `bedrock` (GitHub remote is currently `v-antonichuk/berock`) |
-| Node | `bedrock-01` (`192.168.0.190`, NIC `enp0s31f6`, admin user `avp`); next `bedrock-02`... |
+| Node | `bedrock-01` (LAN IP, NIC and admin user in gitignored `host_vars`); next `bedrock-02`... |
 | Cluster | `bedrock-k8s`; namespaces `bedrock-system` (platform), `bedrock-apps` (workloads) |
 | Domain | `<service>.bedrock.avpit.net`, answered by the LAN resolver |
 | Service account | `bedrock`, UID/GID 1500, no login, owns app data only |
@@ -49,8 +49,9 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [ ] NUT configured (needs UPS model); `syncoid_target`; SMTP relay
 
 **2. UIs**
-- [~] `docs/ui-map.md` (Argo CD, Headlamp live). [ ] Dockge, Console :8443 (LAN-only), optional Grafana
-- [ ] Console v0.1 read-only (stats, pools, datasets, shares, cluster status) + `console` role; then dataset/share CRUD, NAS users, snapshot policies, cluster actions
+- [x] Console v0.1.0 read-only (`bedrock-console` repo; `console` role; :8443 LAN-only, Bedrock CA cert; overview, storage, shares, cluster). ADR 0007, `docs/runbooks/console.md`
+- [ ] Console writes: privileged helper, dataset/share CRUD, NAS users, snapshot policies, cluster actions (ADR 0005)
+- [~] `docs/ui-map.md` (Argo CD, Headlamp, Console live). [ ] Dockge, optional Grafana
 
 **3. Host metrics**
 - [x] Prometheus 3.16 on the host with node_exporter, zfs_exporter, smartctl_exporter and dockerd metrics (pinned, checksummed, `127.0.0.1` only, labels `cluster`, `node`)

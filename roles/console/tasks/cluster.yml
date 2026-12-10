@@ -1,0 +1,83 @@
+---
+- name: Check that the cluster is up
+  ansible.builtin.command: k3s kubectl get node {{ inventory_hostname }}
+  register: console_cluster
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  environment:
+    KUBECONFIG: "{{ console_kubeconfig }}"
+
+- name: Warn loudly when the cluster is down
+  ansible.builtin.debug:
+    msg: "WARNING: the cluster is not reachable: no Console certificate renewal and no cluster pages this run."
+  when: console_cluster.rc != 0
+
+- name: Get a read-only identity and a certificate from the cluster
+  when: console_cluster.rc == 0
+  block:
+    - name: Render the ServiceAccount, RBAC and Certificate (the IP SAN stays out of Git)
+      ansible.builtin.template:
+        src: console-k8s.yaml.j2
+        dest: /etc/bedrock/console-k8s.yaml
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Apply them
+      ansible.builtin.command: k3s kubectl apply -f /etc/bedrock/console-k8s.yaml
+      register: console_apply
+      changed_when: "'created' in console_apply.stdout or 'configured' in console_apply.stdout"
+      environment:
+        KUBECONFIG: "{{ console_kubeconfig }}"
+
+    - name: Wait for cert-manager to issue the certificate
+      ansible.builtin.command: >-
+        k3s kubectl -n bedrock-system wait certificate/bedrock-console --for=condition=Ready --timeout=120s
+      changed_when: false
+      check_mode: false
+      failed_when: false
+      register: console_cert_wait
+      environment:
+        KUBECONFIG: "{{ console_kubeconfig }}"
+
+    - name: Read the token and the certificate secret
+      ansible.builtin.command: >-
+        k3s kubectl -n bedrock-system get secret {{ item }} -o json
+      loop: [bedrock-console-token, bedrock-console-tls]
+      register: console_secrets
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      no_log: true
+      environment:
+        KUBECONFIG: "{{ console_kubeconfig }}"
+
+    - name: Write token, cluster CA and TLS files for the Console
+      ansible.builtin.copy:
+        content: "{{ (console_secrets.results[item.idx].stdout | from_json).data[item.key] | b64decode }}"
+        dest: "{{ console_dir }}/{{ item.dest }}"
+        owner: root
+        group: console
+        mode: "{{ item.mode }}"
+      loop:
+        - { idx: 0, key: token, dest: k8s-token, mode: "0640" }
+        - { idx: 0, key: ca.crt, dest: k8s-ca.crt, mode: "0644" }
+        - { idx: 1, key: tls.crt, dest: tls.crt, mode: "0644" }
+        - { idx: 1, key: tls.key, dest: tls.key, mode: "0640" }
+        - { idx: 1, key: ca.crt, dest: ca.crt, mode: "0644" }
+      loop_control:
+        label: "{{ item.dest }}"
+      no_log: true
+      when: console_secrets.results[item.idx].rc == 0
+
+- name: Decide whether TLS and cluster access are ready
+  ansible.builtin.stat:
+    path: "{{ console_dir }}/{{ item }}"
+  loop: [tls.crt, k8s-token]
+  register: console_files
+
+- name: Record readiness
+  ansible.builtin.set_fact:
+    console_tls_ready: "{{ console_files.results[0].stat.exists }}"
+    console_kube_ready: "{{ console_files.results[1].stat.exists }}"

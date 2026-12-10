@@ -1,0 +1,63 @@
+# Managed by Ansible (console role). Read-only identity and HTTPS certificate for the Bedrock Console.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bedrock-console
+  namespace: bedrock-system
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bedrock-console-token
+  namespace: bedrock-system
+  annotations:
+    kubernetes.io/service-account.name: bedrock-console
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bedrock-console-read
+rules:
+  - apiGroups: [""]
+    resources: [nodes, pods]
+    verbs: [get, list]
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bedrock-console-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: bedrock-console-read
+subjects:
+  - kind: ServiceAccount
+    name: bedrock-console
+    namespace: bedrock-system
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bedrock-console
+  namespace: bedrock-system
+spec:
+  secretName: bedrock-console-tls
+  duration: 8760h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  dnsNames:
+    - {{ console_hostname }}
+    - {{ inventory_hostname }}
+  ipAddresses:
+    - {{ bedrock_lan_ip }}
+  issuerRef:
+    kind: ClusterIssuer
+    name: bedrock-ca

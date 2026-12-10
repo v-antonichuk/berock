@@ -1,0 +1,9 @@
+---
+console_version: "{{ bedrock_versions.console }}"
+console_dir: /etc/bedrock-console
+console_secret: /root/.bedrock-secrets/console-admin
+console_kubeconfig: /etc/rancher/k3s/k3s.yaml
+console_release: "bedrock-console-{{ console_version }}.linux-amd64"
+console_url: >-
+  https://github.com/v-antonichuk/bedrock-console/releases/download/v{{ console_version }}/{{ console_release }}.tar.gz
+console_hostname: "console.bedrock.{{ bedrock_base_domain }}"

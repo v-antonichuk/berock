@@ -19,7 +19,7 @@ bedrock_nas_gid: 1600
 bedrock_nas_users: []
 bedrock_nas_shares:
   - { name: media, path: /mnt/data/media, comment: Media library }
-  - { name: backups, path: /mnt/data/backups, comment: Backups (written by syncoid, read-only here), read_only: true }
+  - { name: backups, path: /mnt/data/backups, comment: "Backups (written by syncoid, read-only here)", read_only: true }
 
 # Apps pool (ZFS on nvme0n1): all Docker and Kubernetes data. Engine internals sit under a hidden mountpoint.
 bedrock_apps_pool: apps

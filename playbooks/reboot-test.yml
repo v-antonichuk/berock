@@ -51,6 +51,7 @@
         - node_exporter
         - zfs_exporter
         - smartctl_exporter
+        - bedrock-console
       register: reboot_unit
       changed_when: false
       retries: 18

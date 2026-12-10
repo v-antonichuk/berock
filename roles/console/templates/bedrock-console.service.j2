@@ -1,0 +1,38 @@
+[Unit]
+Description=Bedrock Console (read-only management UI)
+Documentation=https://github.com/v-antonichuk/bedrock-console
+Wants=network-online.target prometheus.service
+After=network-online.target zfs.target prometheus.service
+
+[Service]
+User=console
+Group=console
+ExecStart=/usr/local/bin/bedrock-console serve -config {{ console_dir }}/config.json
+Restart=on-failure
+RestartSec=5s
+# Sandbox: reads only. /dev/zfs is the one device it needs (zfs and zpool list).
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/zfs rw
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

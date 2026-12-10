@@ -43,3 +43,5 @@
       tags: [apps_backup]
     - role: monitoring
       tags: [monitoring]
+    - role: console
+      tags: [console]

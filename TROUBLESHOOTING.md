@@ -54,3 +54,13 @@
 **Symptom**: `service_facts` shows `stopped` for `nfs-server`, or for `k3s` in the first seconds after boot.
 **Cause**: `nfs-server` is a oneshot unit, healthy as `active (exited)`; k3s stays `activating` while it starts.
 **Fix**: check with `systemctl is-active` and retries (as `playbooks/reboot-test.yml` does). `nfsdctl: lockd configuration failure` in the nfs-server log is NFSv3 locking; harmless with v3 disabled.
+
+## Problem: a Samba share comment is cut off at a comma
+**Symptom**: `testparm -s` shows `comment = Backups (written by syncoid`.
+**Cause**: the value was unquoted inside a YAML flow mapping (`{ ... }`), where a comma ends the value.
+**Fix**: quote values containing commas in `bedrock_nas_shares`.
+
+## Problem: Console shows "never scrubbed" or "scrub overdue"
+**Symptom**: pool flagged on the Console overview.
+**Cause**: Debian's `zfsutils-linux` cron scrubs all pools on the second Sunday of the month; a new pool waits for the next one.
+**Fix**: none needed if the next second Sunday is close; otherwise `sudo zpool scrub <pool>`.

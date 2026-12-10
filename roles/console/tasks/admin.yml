@@ -1,0 +1,31 @@
+---
+# The password is generated once on the Node and never leaves it. To rotate: delete both files, re-apply.
+- name: Generate the admin password once
+  ansible.builtin.shell: >-
+    set -o pipefail;
+    umask 077; head -c 18 /dev/urandom | base64 > {{ console_secret }}
+  args:
+    executable: /bin/bash
+    creates: "{{ console_secret }}"
+
+- name: Look for the binary (absent in check mode before the first install)
+  ansible.builtin.stat:
+    path: /usr/local/bin/bedrock-console
+  register: console_binary
+
+- name: Hash the admin password (read from stdin, never in argv)
+  ansible.builtin.shell: >-
+    set -o pipefail;
+    umask 027; /usr/local/bin/bedrock-console hash-password < {{ console_secret }} > {{ console_dir }}/admin.hash
+  args:
+    executable: /bin/bash
+    creates: "{{ console_dir }}/admin.hash"
+  when: console_binary.stat.exists
+
+- name: Let the console user read the hash
+  ansible.builtin.file:
+    path: "{{ console_dir }}/admin.hash"
+    owner: root
+    group: console
+    mode: "0640"
+  when: console_binary.stat.exists

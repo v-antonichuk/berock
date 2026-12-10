@@ -1,6 +1,20 @@
 # Changelog
 
-## [v0.17.0] - 10 Dec 2026
+## [v0.18.0] - 10 Dec 2026
+
+### Added
+- `console` role: Bedrock Console v0.1.0 (read-only web UI, pinned and checksummed), `console` user, systemd sandbox, HTTPS on `:8443` LAN-only
+- Console certificate from `bedrock-ca` (IP SAN templated, not in Git) and read-only `bedrock-console` ServiceAccount
+- Admin password generated on the Node into `/root/.bedrock-secrets/console-admin`
+- ADR 0007, `docs/runbooks/console.md`; reboot test checks `bedrock-console`
+
+### Fixed
+- `backups` share comment was cut at the comma (unquoted in a YAML flow mapping)
+
+### Changed
+- Node IP and admin user replaced with placeholders in `TASK.md` and runbooks
+
+ - 10 Dec 2026
 
 ### Added
 - `monitoring` role: Prometheus 3.16.0, node_exporter 1.13.1, zfs_exporter 2.5.2, smartctl_exporter 0.15.0 (pinned, checksummed, systemd, `127.0.0.1` only)

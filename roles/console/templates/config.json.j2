@@ -1,0 +1,17 @@
+{{ {
+  "listen": bedrock_lan_ip ~ ":8443",
+  "tls_cert": console_dir ~ "/tls.crt",
+  "tls_key": console_dir ~ "/tls.key",
+  "node_name": inventory_hostname,
+  "admin_user": "admin",
+  "admin_hash_file": console_dir ~ "/admin.hash",
+  "prometheus_url": "http://127.0.0.1:" ~ bedrock_metrics_ports.prometheus,
+  "kube_api": ("https://" ~ bedrock_lan_ip ~ ":6443") if console_kube_ready else "",
+  "kube_token_file": (console_dir ~ "/k8s-token") if console_kube_ready else "",
+  "kube_ca_file": (console_dir ~ "/k8s-ca.crt") if console_kube_ready else "",
+  "hidden_dataset_prefixes": [bedrock_apps_pool ~ "/engine/docker/"],
+  "links": {
+    "Argo CD": "https://argocd.bedrock." ~ bedrock_base_domain,
+    "Headlamp": "https://headlamp.bedrock." ~ bedrock_base_domain
+  }
+} | to_nice_json(indent=2) }}

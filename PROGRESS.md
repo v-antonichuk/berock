@@ -1,6 +1,6 @@
 # Progress
 
-Status at v0.17.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
+Status at v0.18.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
 
 ## Done and verified on `bedrock-01`
 
@@ -17,18 +17,19 @@ Status at v0.17.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANG
 | Cluster add-ons | Traefik, cert-manager with local CA, OpenEBS ZFS-LocalPV (`bedrock-zfs` default), Headlamp | HTTPS to Argo CD and Headlamp; `make smoke-test` passes |
 | NAS | Samba (SMB3, 445, no guest) and NFSv4 (2049, `root_squash`), LAN-only; shares `media` (rw), `backups` (ro) | exports published after reboot; no login tested |
 | Monitoring | Prometheus 3.16 (15d / 20 GB), node_exporter, zfs_exporter, smartctl_exporter, dockerd and k3s/cAdvisor metrics; all on `127.0.0.1` | all host and k3s targets up; pool health, SMART status for nvme0, nvme1, sda; about 430 MB RAM |
-| Reboot | `playbooks/reboot-test.yml` (opt-in) | passed at v0.16.0 in about 80 s |
-| Docs | `README.md`, `TASK.md`, `CONTEXT.md`, `TROUBLESHOOTING.md`, ADRs 0001 to 0006, runbooks (create-pool, cluster-access), `docs/ui-map.md` | in repo |
+| Console | Bedrock Console v0.1.0 (own repo `bedrock-console`, Go): read-only overview (host stats, 24 h charts, pools, scrub age, SMART, Docker, cluster), storage, shares, cluster pages; HTTPS `:8443` LAN-only with a Bedrock CA cert; one admin, argon2id, CSRF, lockout | login from the Mac with CA validation; all pages read with 0 errors; sandbox exposure 1.8; 43 MB RAM |
+| Reboot | `playbooks/reboot-test.yml` (opt-in) | passed at v0.17.0 including monitoring; Console added since, not yet rebooted |
+| Docs | `README.md`, `TASK.md`, `CONTEXT.md`, `TROUBLESHOOTING.md`, ADRs 0001 to 0007, runbooks (create-pool, cluster-access, console), `docs/ui-map.md` | in repo |
 
 ## Decided, not built
 
-- The Console: own Go web UI for datasets, shares, NAS users, snapshots, server stats, cluster status (ADR 0005). Separate repo, installed by an Ansible role
+- Console write features: privileged helper, datasets, shares, NAS users, snapshot policies (ADR 0005)
 - Dockge stays for compose stacks
 
 ## Not started
 
 - Dockge install
-- The Console (read-only v0.1 first)
+- Console writes (privileged helper first)
 - Alertmanager and alert rules: placeholders only (`bedrock_alert_email`, `bedrock_smtp_*` in `group_vars`, `/etc/prometheus/rules/bedrock.yml`)
 - Scraping Traefik, cert-manager, Argo CD, OpenEBS metrics
 - `add-node` playbook, removal, VM test procedure
@@ -36,10 +37,12 @@ Status at v0.17.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANG
 
 ## Unverified or open
 
-- Monitoring services have not been through a reboot yet (the reboot test now covers them)
+- Console has not been through a reboot yet (the reboot test covers it)
+- First ZFS scrub of both pools: Debian cron, Sunday 13 Dec 2026 (second Sunday); `apps` never scrubbed so far
+- `data` pool carries TrueNAS leftovers (`data/.system/*`, about 2.4 GB) and an unmanaged user dataset; decide whether to keep
 - No NAS users, so no SMB login or NFS mount tested
 - `syncoid_target` unset, so no copy of the data outside the machine (biggest real risk)
-- Node IP still in `TASK.md` and two runbooks (public repo); replace with a placeholder
+- Node IP was in `TASK.md` and runbooks before v0.18.0 (now placeholders); it stays in Git history
 - One unexplained anomaly: a one-shot test pod once showed host DNS (see `TROUBLESHOOTING.md`)
 - `*.bedrock.avpit.net` resolves only after a wildcard record is added on the LAN resolver
 - SMTP relay, NUT UPS model, Let's Encrypt DNS provider undecided

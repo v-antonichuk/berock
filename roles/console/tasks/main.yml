@@ -1,0 +1,110 @@
+---
+- name: Create the console system user (no login)
+  ansible.builtin.user:
+    name: console
+    system: true
+    shell: /usr/sbin/nologin
+    home: /nonexistent
+    create_home: false
+
+- name: Create directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /opt/bedrock, mode: "0755" }
+    - { path: /opt/bedrock/dl, mode: "0755" }
+    - { path: /root/.bedrock-secrets, mode: "0700" }
+    - { path: "{{ console_dir }}", group: console, mode: "0750" }
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Download the pinned release, checksum verified
+  ansible.builtin.get_url:
+    url: "{{ console_url }}"
+    dest: "/opt/bedrock/dl/{{ console_release }}.tar.gz"
+    checksum: "sha256:{{ bedrock_versions.console_sha256 }}"
+    owner: root
+    group: root
+    mode: "0644"
+  register: console_download
+
+- name: Unpack and link the binary
+  when: not (ansible_check_mode and console_download.changed)
+  block:
+    - name: Unpack the release
+      ansible.builtin.unarchive:
+        src: "/opt/bedrock/dl/{{ console_release }}.tar.gz"
+        dest: /opt/bedrock
+        remote_src: true
+        creates: "/opt/bedrock/{{ console_release }}/bedrock-console"
+        owner: root
+        group: root
+
+    - name: Point bedrock-console at the pinned version
+      ansible.builtin.file:
+        src: "/opt/bedrock/{{ console_release }}/bedrock-console"
+        dest: /usr/local/bin/bedrock-console
+        state: link
+      notify: Restart console
+
+- name: Admin login
+  ansible.builtin.include_tasks: admin.yml
+
+- name: Cluster identity and TLS certificate
+  ansible.builtin.include_tasks: cluster.yml
+
+- name: Write the config
+  ansible.builtin.template:
+    src: config.json.j2
+    dest: "{{ console_dir }}/config.json"
+    owner: root
+    group: console
+    mode: "0640"
+  notify: Restart console
+
+- name: Install the systemd unit
+  ansible.builtin.template:
+    src: bedrock-console.service.j2
+    dest: /etc/systemd/system/bedrock-console.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart console
+
+- name: Open the Console port to the LAN only
+  community.general.ufw:
+    rule: allow
+    src: "{{ bedrock_lan_cidr }}"
+    port: "8443"
+    proto: tcp
+    comment: "bedrock: console 8443/tcp"
+
+- name: Warn loudly and skip starting without a certificate
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: no TLS certificate for the Console yet (cluster down, or check mode before the first apply),
+      so it was NOT started.
+  when: not console_tls_ready
+
+- name: Enable and start the Console
+  ansible.builtin.systemd_service:
+    name: bedrock-console
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: console_tls_ready and not ansible_check_mode
+
+- name: Check the Console answers over HTTPS with a certificate the Bedrock CA signed
+  ansible.builtin.uri:
+    url: "https://{{ bedrock_lan_ip }}:8443/healthz"
+    ca_path: "{{ console_dir }}/ca.crt"
+    return_content: true
+  register: console_health
+  retries: 10
+  delay: 2
+  until: console_health.status == 200
+  when: console_tls_ready and not ansible_check_mode

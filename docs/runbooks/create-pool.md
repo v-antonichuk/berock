@@ -5,7 +5,7 @@ Pool `apps` (SSD): see `docs/storage-layout.md`, `playbooks/apps-pool-create.yml
 
 `site.yml` never creates a pool. This is the only play that runs `zpool create`.
 
-1. Find the disk: `ssh avp@192.168.0.190 'ls -l /dev/disk/by-id | grep -v -E "part|nvme"'`
+1. Find the disk: `ssh <admin>@<node-ip> 'ls -l /dev/disk/by-id | grep -v -E "part|nvme"'`
 2. Preview (prints the checks and the exact command, changes nothing):
    `.venv/bin/ansible-playbook playbooks/zfs-create-pool.yml --check -e confirm_pool_name=x -e '{"pool_disks":["/dev/disk/by-id/ata-..."]}'`
 3. Create (prompts for the pool name):
@@ -21,6 +21,6 @@ Mirror: add `-e pool_layout=mirror` with two disks. Adding a mirror pair to an e
 
 ## Importing an existing pool (done on bedrock-01, 09 Dec 2026)
 
-`sda` held a former TrueNAS pool `data` (only `.system` and an empty `avp` dataset). Adopted with:
+`sda` held a former TrueNAS pool `data` (only `.system` and an empty user dataset). Adopted with:
 `sudo zpool import -f -N data` (`-N` = no mounts, inspect first), then `make apply`, which mounts the root and creates the datasets.
 `data/.system` is leftover TrueNAS state and can be removed once you are sure: `sudo zfs destroy -r data/.system`.
