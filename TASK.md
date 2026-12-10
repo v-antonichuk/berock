@@ -49,7 +49,7 @@ Legend: [x] done and verified on the Node, [~] written, not applied or only part
 - [ ] NUT configured (needs UPS model); `syncoid_target`; SMTP relay
 
 **2. UIs**
-- [x] Console v0.1.0 read-only (`bedrock-console` repo; `console` role; :8443 LAN-only, Bedrock CA cert; overview, storage, shares, cluster). ADR 0007, `docs/runbooks/console.md`
+- [x] Console v0.1.1 read-only (`bedrock-console` repo; `console` role; :8443 LAN-only, Bedrock CA cert; overview, storage, shares, cluster). ADR 0007, `docs/runbooks/console.md`
 - [ ] Console writes: privileged helper, dataset/share CRUD, NAS users, snapshot policies, cluster actions (ADR 0005)
 - [~] `docs/ui-map.md` (Argo CD, Headlamp, Console live). [ ] Dockge, optional Grafana
 

@@ -19,5 +19,5 @@ bedrock_versions:
   zfs_exporter_sha256: "52e9f8e829ef82c26052551ab331383995b5c17b883956575193af49b80e111c"
   smartctl_exporter: "0.15.0"
   smartctl_exporter_sha256: "32ff269f2ca5708e2aa8209c715192efcc32f87bd575cae50a76d391a484976e"
-  console: "0.1.0"
-  console_sha256: "ef68254db475d00701da8aaf8a743f4e8eba4a79ce286d6529e936a8647311be"
+  console: "0.1.1"
+  console_sha256: "05d786ab2c3d7d38ab32b876cc524a18df5c8afde341cfb8dc059cf22c32856c"

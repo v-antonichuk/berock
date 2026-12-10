@@ -1,6 +1,11 @@
 # Changelog
 
-## [v0.18.0] - 10 Dec 2026
+## [v0.18.1] - 10 Dec 2026
+
+### Fixed
+- Console v0.1.1: browser logins were refused as "cross-origin request refused" (`Origin: null` under `Referrer-Policy: no-referrer`)
+
+ - 10 Dec 2026
 
 ### Added
 - `console` role: Bedrock Console v0.1.0 (read-only web UI, pinned and checksummed), `console` user, systemd sandbox, HTTPS on `:8443` LAN-only

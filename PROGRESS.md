@@ -1,6 +1,6 @@
 # Progress
 
-Status at v0.18.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
+Status at v0.18.1 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
 
 ## Done and verified on `bedrock-01`
 
@@ -17,7 +17,7 @@ Status at v0.18.0 (10 Dec 2026). Plan and open items: `TASK.md`. History: `CHANG
 | Cluster add-ons | Traefik, cert-manager with local CA, OpenEBS ZFS-LocalPV (`bedrock-zfs` default), Headlamp | HTTPS to Argo CD and Headlamp; `make smoke-test` passes |
 | NAS | Samba (SMB3, 445, no guest) and NFSv4 (2049, `root_squash`), LAN-only; shares `media` (rw), `backups` (ro) | exports published after reboot; no login tested |
 | Monitoring | Prometheus 3.16 (15d / 20 GB), node_exporter, zfs_exporter, smartctl_exporter, dockerd and k3s/cAdvisor metrics; all on `127.0.0.1` | all host and k3s targets up; pool health, SMART status for nvme0, nvme1, sda; about 430 MB RAM |
-| Console | Bedrock Console v0.1.0 (own repo `bedrock-console`, Go): read-only overview (host stats, 24 h charts, pools, scrub age, SMART, Docker, cluster), storage, shares, cluster pages; HTTPS `:8443` LAN-only with a Bedrock CA cert; one admin, argon2id, CSRF, lockout | login from the Mac with CA validation; all pages read with 0 errors; sandbox exposure 1.8; 43 MB RAM |
+| Console | Bedrock Console v0.1.1 (own repo `bedrock-console`, Go): read-only overview (host stats, 24 h charts, pools, scrub age, SMART, Docker, cluster), storage, shares, cluster pages; HTTPS `:8443` LAN-only with a Bedrock CA cert; one admin, argon2id, CSRF, lockout | login from the Mac with CA validation; all pages read with 0 errors; sandbox exposure 1.8; 43 MB RAM |
 | Reboot | `playbooks/reboot-test.yml` (opt-in) | passed at v0.17.0 including monitoring; Console added since, not yet rebooted |
 | Docs | `README.md`, `TASK.md`, `CONTEXT.md`, `TROUBLESHOOTING.md`, ADRs 0001 to 0007, runbooks (create-pool, cluster-access, console), `docs/ui-map.md` | in repo |
 
