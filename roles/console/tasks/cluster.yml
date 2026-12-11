@@ -31,6 +31,21 @@
       environment:
         KUBECONFIG: "{{ console_kubeconfig }}"
 
+    - name: Seed the Apps page repository list once (the Console owns it afterwards)
+      ansible.builtin.shell: |
+        set -euo pipefail
+        if ! k3s kubectl -n {{ console_catalog_namespace }} get configmap catalog-repos >/dev/null 2>&1; then
+          k3s kubectl -n {{ console_catalog_namespace }} create configmap catalog-repos \
+            --from-literal=repos.json='{{ console_catalog_repos | to_json }}'
+          echo CREATED
+        fi
+      args:
+        executable: /bin/bash
+      register: console_catalog_seed
+      changed_when: "'CREATED' in console_catalog_seed.stdout"
+      environment:
+        KUBECONFIG: "{{ console_kubeconfig }}"
+
     - name: Wait for cert-manager to issue the certificate
       ansible.builtin.command: >-
         k3s kubectl -n bedrock-system wait certificate/bedrock-console --for=condition=Ready --timeout=120s

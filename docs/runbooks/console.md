@@ -28,4 +28,14 @@ Logs: `journalctl -u bedrock-console` (logins, failures, and every change with u
 
 *Users → New user*: name, optional full name, optional uid, Samba password (12+ characters). The account has no shell and no home; its primary group is `bedrock-nas`, which every share allows. The helper manages only uids 3000 to 3999 (`bedrock_nas_uid_min`/`max`), never the admin or service accounts. Set uid 3000 to own files left by a TrueNAS user again (e.g. `data/avp`). Passwords go to `smbpasswd` on stdin and are redacted in `journalctl -u bedrock-console-helper`. Accounts live in `/etc/passwd` and Samba's `passdb.tdb` on the root disk, not on a snapshotted dataset: after a reinstall, create them again with the same uids.
 
+## Apps (v0.4)
+
+*Apps* lists the apps deployed from the Console and the chart repositories (seeded with bjw-s and TrueCharts).
+
+1. *Browse* a repository. HTTPS Helm repositories are searchable; OCI registries (`oci://…`) cannot list charts, so type the chart name (TrueCharts: see truecharts.org; bjw-s: `app-template`).
+2. Pick the version, read the default values, write only the values you change, name the app, *Deploy*.
+3. The app is Argo CD Application `bedrock-catalog/<name>` (project `catalog`) deploying into namespace `app-<name>`, synced automatically with prune and self-heal. *Edit* changes version and values; *Refresh now* asks Argo CD to re-check; *Delete* removes everything it deployed.
+
+Rules the cluster enforces (ADR 0010): Pod Security baseline in `app-*` (no privileged, host path, host network or host port), services ClusterIP only. Publish a web UI with the chart's ingress values: class `traefik`, annotation `cert-manager.io/cluster-issuer: bedrock-ca`, host `<app>.bedrock.<domain>`, TLS on. Keep data across deletes with `storageClass: bedrock-zfs-retain`; on the default `bedrock-zfs` deleting the app destroys its datasets. Apps that need more go through Git into `bedrock-apps` (`k8s/apps/user/README.md`). Errors from Argo CD (bad values, refused objects) show on the app's page; details in Argo CD or Headlamp.
+
 Snapshots: children of `data/media` are snapshotted (sanoid `recursive`); other new datasets are not until snapshot policies arrive. Shares and snapshot policies are next.

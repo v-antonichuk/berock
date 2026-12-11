@@ -1,4 +1,4 @@
-# Managed by Ansible (console role). Read-only identity and HTTPS certificate for the Bedrock Console.
+# Managed by Ansible (console role). Identity (read-only, plus catalog apps) and HTTPS certificate for the Bedrock Console.
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -35,6 +35,40 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: bedrock-console-read
+subjects:
+  - kind: ServiceAccount
+    name: bedrock-console
+    namespace: bedrock-system
+---
+# Apps page (ADR 0010): Applications and the repository list in one namespace, nothing else.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ console_catalog_namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bedrock-console-catalog
+  namespace: {{ console_catalog_namespace }}
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [get, list, watch, create, patch, delete]
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [catalog-repos]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bedrock-console-catalog
+  namespace: {{ console_catalog_namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: bedrock-console-catalog
 subjects:
   - kind: ServiceAccount
     name: bedrock-console

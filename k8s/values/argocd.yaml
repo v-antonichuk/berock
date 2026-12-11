@@ -4,6 +4,8 @@ global:
 configs:
   params:
     server.insecure: true
+    # Console-deployed apps live here (ADR 0010); only the catalog AppProject accepts them.
+    application.namespaces: bedrock-catalog
 server:
   ingress:
     enabled: true

@@ -1,0 +1,90 @@
+# Apps deployed from the Console Apps page (ADR 0010). The Console writes Applications into
+# bedrock-catalog; only this project accepts Applications from there, and it deploys only into app-*.
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: catalog
+  namespace: bedrock-system
+spec:
+  description: Charts from public repositories, deployed from the Bedrock Console
+  sourceRepos:
+    - "*"
+  sourceNamespaces:
+    - bedrock-catalog
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: app-*
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+---
+# Every app-* namespace gets Pod Security baseline, whatever created it: no privileged pods,
+# host paths, host network or host ports for charts pulled from the internet.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: bedrock-app-namespace-pod-security
+spec:
+  failurePolicy: Fail
+  reinvocationPolicy: IfNeeded
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  matchConditions:
+    - name: app-namespace
+      expression: object.metadata.name.startsWith('app-')
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{metadata: Object.metadata{labels: {
+            "pod-security.kubernetes.io/enforce": "baseline",
+            "pod-security.kubernetes.io/enforce-version": "latest",
+            "pod-security.kubernetes.io/warn": "restricted"}}}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: bedrock-app-namespace-pod-security
+spec:
+  policyName: bedrock-app-namespace-pod-security
+---
+# servicelb publishes LoadBalancer and NodePort services on the LAN past UFW (TROUBLESHOOTING:
+# agent port 9001). Apps publish through Traefik instead.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: bedrock-app-service-type
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [services]
+  matchConditions:
+    - name: app-namespace
+      expression: request.namespace.startsWith('app-')
+  validations:
+    - expression: "!has(object.spec.type) || object.spec.type in ['ClusterIP', 'ExternalName']"
+      message: >-
+        Services in app-* namespaces must be ClusterIP: LoadBalancer and NodePort open ports on the LAN
+        past the firewall. Set the chart's service type to ClusterIP and publish it with an Ingress (ADR 0010).
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: bedrock-app-service-type
+spec:
+  policyName: bedrock-app-service-type
+  validationActions: [Deny]

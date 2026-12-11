@@ -94,3 +94,13 @@
 **Symptom**: `nc -z <node-ip> 9001` succeeds from the LAN although ufw has no rule for it.
 **Cause**: Portainer's wizard manifest `portainer-agent-k8s-lb` creates a LoadBalancer; k3s servicelb DNATs node port 9001 before ufw and also hides the host Docker agent.
 **Fix**: `kubectl delete ns portainer; kubectl delete clusterrolebinding portainer-crb-clusteradmin`; use environment `local` for the cluster.
+
+## Problem: Console app stays OutOfSync, "ValidatingAdmissionPolicy 'bedrock-app-service-type' ... denied"
+**Symptom**: the app page shows a SyncError naming a Service.
+**Cause**: the chart creates a LoadBalancer or NodePort service; `app-*` namespaces allow ClusterIP only (servicelb would publish it on the LAN past UFW).
+**Fix**: set the chart's service type to `ClusterIP` in the app's values and publish it through an Ingress (ADR 0010).
+
+## Problem: Console app pods refused, "violates PodSecurity baseline"
+**Symptom**: Deployment healthy in Argo CD but no pods; events show `forbidden: violates PodSecurity "baseline:latest"`.
+**Cause**: the chart asks for privileged mode, host paths, host network or host ports, which `app-*` namespaces refuse.
+**Fix**: turn those options off in the values; if the app really needs them, deploy it through Git into `bedrock-apps` (`k8s/apps/user/README.md`).

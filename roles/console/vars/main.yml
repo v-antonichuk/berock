@@ -8,6 +8,12 @@ console_url: >-
   https://github.com/v-antonichuk/bedrock-console/releases/download/v{{ console_version }}/{{ console_release }}.tar.gz
 console_hostname: "console.bedrock.{{ bedrock_base_domain }}"
 console_helper_socket: /run/bedrock-console/helper.sock
+# Console-deployed apps (ADR 0010): Applications live here; the catalog AppProject fences them into app-*.
+console_catalog_namespace: bedrock-catalog
+# Repositories the Apps page starts with; after the first run the list is edited in the Console.
+console_catalog_repos:
+  - { name: bjw-s, url: "oci://ghcr.io/bjw-s-labs/helm" }
+  - { name: truecharts, url: "oci://oci.trueforge.org/truecharts" }
 # Subtrees the Console never touches (ADR 0005): container engine internals and backup replicas.
 console_reserved:
   - "{{ bedrock_apps_pool }}/engine"

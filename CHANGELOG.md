@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.24.0] - 10 Dec 2026
+
+### Added
+- Console v0.4.1: Apps page deploys charts from public Helm and OCI repositories as Argo CD Applications (ADR 0010)
+- Argo CD watches namespace `bedrock-catalog`; AppProject `catalog` (any public source, `app-*` destinations only)
+- Admission policies: Pod Security baseline forced on `app-*` namespaces; LoadBalancer and NodePort services refused there
+- `console` role: namespace `bedrock-catalog`, Role for Applications and ConfigMap `catalog-repos`, repository list seeded once (bjw-s, TrueCharts)
+
 ## [v0.23.0] - 10 Dec 2026
 
 ### Added

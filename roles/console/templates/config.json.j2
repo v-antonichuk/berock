@@ -11,6 +11,7 @@
   "kube_ca_file": (console_dir ~ "/k8s-ca.crt") if console_kube_ready else "",
   "hidden_dataset_prefixes": [bedrock_apps_pool ~ "/engine/docker/"],
   "helper_socket": console_helper_socket,
+  "catalog_namespace": console_catalog_namespace if console_kube_ready else "",
   "links": {
     "Argo CD": "https://argocd.bedrock." ~ bedrock_base_domain,
     "Headlamp": "https://headlamp.bedrock." ~ bedrock_base_domain
