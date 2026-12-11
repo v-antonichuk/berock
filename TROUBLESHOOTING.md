@@ -104,3 +104,8 @@
 **Symptom**: Deployment healthy in Argo CD but no pods; events show `forbidden: violates PodSecurity "baseline:latest"`.
 **Cause**: the chart asks for privileged mode, host paths, host network or host ports, which `app-*` namespaces refuse.
 **Fix**: turn those options off in the values; if the app really needs them, deploy it through Git into `bedrock-apps` (`k8s/apps/user/README.md`).
+
+## Problem: Console app SyncError "Ingress hosts in app-<name> must be exactly <name>.bedrock.<domain>"
+**Symptom**: the app page shows a SyncError from `bedrock-app-hostnames` naming an Ingress, Certificate or IngressRoute.
+**Cause**: the chart publishes another hostname, a catch-all rule, or a Traefik/Gateway route; or the app name is reserved (argocd, portainer, console and other platform names).
+**Fix**: set the chart's ingress host (and TLS host) to `<name>.bedrock.<domain>` and use a plain Ingress; rename the app if its name is reserved (ADR 0010).

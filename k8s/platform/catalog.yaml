@@ -8,6 +8,8 @@ metadata:
   namespace: bedrock-system
 spec:
   description: Charts from public repositories, deployed from the Bedrock Console
+  # Any public source on purpose: the Console owns the repository list (ADR 0010). The fence is the
+  # destination, Pod Security and the admission policies below, not the source.
   sourceRepos:
     - "*"
   sourceNamespaces:
@@ -23,6 +25,10 @@ spec:
       kind: ResourceQuota
     - group: ""
       kind: LimitRange
+    - group: traefik.io
+      kind: "*"
+    - group: gateway.networking.k8s.io
+      kind: "*"
 ---
 # Every app-* namespace gets Pod Security baseline, whatever created it: no privileged pods,
 # host paths, host network or host ports for charts pulled from the internet.
@@ -87,4 +93,69 @@ metadata:
   name: bedrock-app-service-type
 spec:
   policyName: bedrock-app-service-type
+  validationActions: [Deny]
+---
+# Hostnames: an app in app-<name> may publish only <name>.bedrock.<domain>, and platform names are
+# reserved. Otherwise a chart could take over argocd/portainer/console hostnames, or get a bedrock-ca
+# certificate for them that every trusting device accepts. Traefik and Gateway API routes are refused
+# (Ingress only); CertificateRequests come only from cert-manager itself (ingress-shim).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: bedrock-app-hostnames
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [networking.k8s.io]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [ingresses]
+      - apiGroups: [cert-manager.io]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [certificates, certificaterequests]
+      - apiGroups: [traefik.io, gateway.networking.k8s.io]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: ["*"]
+  matchConditions:
+    - name: app-namespace
+      expression: request.namespace.startsWith('app-')
+  variables:
+    - name: app
+      expression: request.namespace.substring(4)
+    - name: host
+      expression: variables.app + '.bedrock.avpit.net'
+    - name: reserved
+      expression: >-
+        variables.app in ['argocd', 'headlamp', 'portainer', 'console', 'grafana', 'prometheus',
+        'traefik', 'dockge', 'apps', 'www', 'bedrock']
+  validations:
+    - expression: "!(request.resource.group in ['traefik.io', 'gateway.networking.k8s.io'])"
+      message: Traefik and Gateway API routes are not allowed in app-* namespaces; use an Ingress (ADR 0010).
+    - expression: >-
+        request.resource.resource != 'ingresses' || (!variables.reserved && !has(object.spec.defaultBackend) &&
+        (!has(object.spec.rules) || object.spec.rules.all(r, has(r.host) && r.host == variables.host)) &&
+        (!has(object.spec.tls) || object.spec.tls.all(t, !has(t.hosts) || t.hosts.all(h, h == variables.host))))
+      messageExpression: >-
+        variables.reserved ? 'app name ' + variables.app + ' is reserved for the platform' :
+        'Ingress hosts in ' + request.namespace + ' must be exactly ' + variables.host + ' (no catch-all) (ADR 0010)'
+    - expression: >-
+        request.resource.resource != 'certificates' || (!variables.reserved && has(object.spec.dnsNames) &&
+        object.spec.dnsNames.all(d, d == variables.host) && !has(object.spec.ipAddresses) &&
+        !has(object.spec.uris) && !has(object.spec.emailAddresses) &&
+        (!has(object.spec.commonName) || object.spec.commonName == variables.host))
+      messageExpression: "'Certificates in ' + request.namespace + ' may name only ' + variables.host + ' (ADR 0010)'"
+    - expression: >-
+        request.resource.resource != 'certificaterequests' ||
+        request.userInfo.username == 'system:serviceaccount:bedrock-system:cert-manager'
+      message: CertificateRequests in app-* namespaces come only from cert-manager (ADR 0010).
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: bedrock-app-hostnames
+spec:
+  policyName: bedrock-app-hostnames
   validationActions: [Deny]

@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.24.1] - 10 Dec 2026
+
+### Security
+- Admission policy `bedrock-app-hostnames`: in `app-<name>` namespaces Ingress and Certificate hosts must be exactly `<name>.bedrock.<domain>` (no catch-all, platform names reserved); Traefik and Gateway API routes refused; CertificateRequests only from cert-manager. Stops a chart from taking over Argo CD, Portainer or Console hostnames or getting a trusted `bedrock-ca` certificate for them
+- AppProject `catalog` also blacklists `traefik.io` and `gateway.networking.k8s.io` kinds
+
 ## [v0.24.0] - 10 Dec 2026
 
 ### Added
