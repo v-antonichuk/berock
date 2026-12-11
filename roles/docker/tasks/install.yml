@@ -58,12 +58,18 @@
     group: root
     mode: "0755"
 
+- name: Look for dockerd (absent before the first install)
+  ansible.builtin.stat:
+    path: /usr/bin/dockerd
+  register: docker_dockerd
+
 - name: Write daemon.json BEFORE installing (the package starts the daemon at once)
   ansible.builtin.copy:
     dest: /etc/docker/daemon.json
     owner: root
     group: root
     mode: "0644"
+    validate: "{{ '/usr/bin/dockerd --validate --config-file=%s' if docker_dockerd.stat.exists else omit }}"
     content: |
       {
         "data-root": "{{ bedrock_docker_root }}",

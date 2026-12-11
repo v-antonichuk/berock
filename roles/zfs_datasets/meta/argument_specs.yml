@@ -1,0 +1,24 @@
+---
+argument_specs:
+  main:
+    short_description: Create datasets on one existing ZFS pool and set their ownership
+    options:
+      zfs_datasets_pool_name:
+        type: str
+        required: true
+        description: Pool to configure; the role warns and skips when it does not exist.
+      zfs_datasets_mount:
+        type: str
+        required: true
+        description: Mountpoint of the pool root.
+      zfs_datasets_list:
+        type: list
+        elements: dict
+        required: true
+        description: Datasets relative to the pool.
+        options:
+          name: { type: str, required: true }
+          mountpoint: { type: str, required: true }
+          owner: { type: str, required: true }
+          group: { type: str, required: true }
+          mode: { type: str, required: true }

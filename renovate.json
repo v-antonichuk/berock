@@ -5,6 +5,6 @@
   "prConcurrentLimit": 5,
   "packageRules": [
     { "matchManagers": ["github-actions"], "groupName": "github actions" },
-    { "matchManagers": ["pip_requirements"], "groupName": "ansible tooling" }
+    { "matchManagers": ["pip_requirements", "ansible-galaxy"], "groupName": "ansible tooling" }
   ]
 }

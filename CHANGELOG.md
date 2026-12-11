@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.24.2] - 11 Dec 2026
+
+### Changed
+- Ansible collections pinned in `requirements.yml` (ansible.posix 2.2.2, community.general 14.1.0); Python tooling pinned exactly in `requirements.txt`; Renovate groups both as "ansible tooling"
+- CI actions pinned to commit SHAs; `make syntax` checks every playbook, not only `site.yml`
+- `ansible.cfg`: `inject_facts_as_vars = False` (facts only via `ansible_facts`), unparseable inventory fails the run
+- `docker` role validates `daemon.json` with `dockerd --validate` before writing it
+- `bootstrap` role reads `authorized_keys` from the admin's real home directory (getent), not `/home/<user>`
+- `zfs_datasets` role declares its inputs in `meta/argument_specs.yml` (checked when the role starts)
+- `ansible.builtin.systemd` replaced by `ansible.builtin.systemd_service` everywhere
+
 ## [v0.24.1] - 10 Dec 2026
 
 ### Security

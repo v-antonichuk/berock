@@ -1,4 +1,7 @@
 ---
+# Pinned for reproducible runs; Renovate (ansible-galaxy manager) proposes updates.
 collections:
   - name: ansible.posix
+    version: "2.2.2"
   - name: community.general
+    version: "14.1.0"

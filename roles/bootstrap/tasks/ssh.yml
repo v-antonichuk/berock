@@ -1,7 +1,12 @@
 ---
+- name: Look up the admin home directory
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ bedrock_admin_user }}"
+
 - name: Read admin authorized_keys
   ansible.builtin.slurp:
-    src: "/home/{{ bedrock_admin_user }}/.ssh/authorized_keys"
+    src: "{{ bootstrap_admin_home }}/.ssh/authorized_keys"
   register: bootstrap_authorized_keys
   failed_when: false
 
@@ -11,7 +16,7 @@
       - bootstrap_authorized_keys.content is defined
       - (bootstrap_authorized_keys.content | b64decode) is search('^(ssh-|ecdsa-|sk-)', multiline=True)
     fail_msg: >-
-      No public key in /home/{{ bedrock_admin_user }}/.ssh/authorized_keys. Run ssh-copy-id first, or set
+      No public key in {{ bootstrap_admin_home }}/.ssh/authorized_keys. Run ssh-copy-id first, or set
       bedrock_ssh_harden=false. Hardening now would lock you out.
     quiet: true
 

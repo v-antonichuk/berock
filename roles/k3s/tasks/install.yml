@@ -122,7 +122,7 @@
     - { dest: "10.42.0.0/16" }
 
 - name: Enable and start k3s
-  ansible.builtin.systemd:
+  ansible.builtin.systemd_service:
     name: k3s
     enabled: true
     state: started

@@ -1,0 +1,2 @@
+---
+bootstrap_admin_home: "{{ ansible_facts.getent_passwd[bedrock_admin_user][4] }}"

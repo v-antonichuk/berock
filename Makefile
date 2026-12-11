@@ -14,7 +14,7 @@ lint:
 	$(BIN)/python tests/check-user-apps.py
 
 syntax:
-	$(BIN)/ansible-playbook site.yml --syntax-check
+	@for p in site.yml playbooks/*.yml; do $(BIN)/ansible-playbook $$p --syntax-check || exit 1; done
 
 ping:
 	$(BIN)/ansible bedrock -m ansible.builtin.ping
