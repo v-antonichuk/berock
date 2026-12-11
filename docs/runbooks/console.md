@@ -40,11 +40,13 @@ Rules the cluster enforces (ADR 0010): Pod Security baseline in `app-*` (no priv
 
 ## App store (v0.5)
 
-*Apps → Discover* lists the TrueNAS apps catalog (stable and community trains) with icon, screenshots, readme and categories; apps with a **Bedrock** badge have a tested recipe (jellyfin, sonarr, radarr, lidarr, prowlarr, qbittorrent, navidrome, actual-budget, uptime-kuma, vaultwarden). Apps that cannot run here say why (Docker socket, devices, host network, several containers, capabilities beyond baseline) and have no Install button.
+*Apps → Discover* lists the TrueNAS apps catalog (stable and community trains) and the Unraid Community Applications feed (filter *Catalog*), with icon, screenshots, readme, categories and, for Unraid, the template's maintainer and pulls; apps with a **Bedrock** badge have a tested recipe (jellyfin, sonarr, radarr, lidarr, prowlarr, qbittorrent, navidrome, actual-budget, uptime-kuma, vaultwarden). Apps that cannot run here say why (Docker socket, devices, host network, several containers, capabilities beyond baseline) and have no Install button.
 
 1. *Install* opens a form: app name, recipe questions, *Publish at* `<name>.bedrock.<domain>` (Ingress with a `bedrock-ca` certificate), NAS media (none, read-only, read-write) and its mount path, volumes (one ZFS dataset each on `bedrock-zfs`, or a temporary volume), and under *Container details* image, tag, port, user, env and memory limit.
 2. The app is a normal catalog app (above) using chart `app-template`; the form is stored in annotation `bedrock.io/store-spec`.
 3. *Configure* reopens the form; when the catalog has a newer tag, *Update* loads it. *Edit values* still works but turns *Configure* off for that app.
+
+Unraid templates: appdata folders become ZFS volumes, share folders (`/mnt/user/…`, `/tv`, `/movies`…) the NAS media mount (at their common parent, else `/data`: point the app to folders under it), `PUID=568`, `PGID` the media group, `UMASK=002`. Templates are community-made and untested here: read the warnings on the install page. Several templates for one app (linuxserver, hotio, binhex…) are listed separately; linuxserver ones are the most predictable.
 
 Media mounts `<node-ip>:/mnt/data/media` over NFSv4 with the pod in group `bedrock-nas` (gid 1600): new files are group-writable for SMB users. Deleting a store app deletes its datasets.
 

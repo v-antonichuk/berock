@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.26.0] - 11 Dec 2026
+
+### Added
+- Console v0.6.1: Unraid Community Applications as a second app store catalog (about 3,200 installable templates); runbook section on Unraid templates
+
 ## [v0.25.0] - 11 Dec 2026
 
 ### Added
