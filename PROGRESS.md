@@ -1,6 +1,6 @@
 # Progress
 
-Status at v0.26.0 (11 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
+Status at v0.26.1 (11 Dec 2026). Plan and open items: `TASK.md`. History: `CHANGELOG.md`. Decisions: `docs/adr/`.
 
 ## Done and verified on `bedrock-01`
 
@@ -19,7 +19,7 @@ Status at v0.26.0 (11 Dec 2026). Plan and open items: `TASK.md`. History: `CHANG
 | Portainer | Business Edition 2.45.5 via Argo CD, `portainer.bedrock.<domain>`, data on `bedrock-zfs-retain`; host Docker through `portainer_agent` (ADR 0009) | license applied; agent reachable from pods (`/ping` 204), not from the LAN; second apply 0 changes |
 | NAS | Samba (SMB3, 445, no guest) and NFSv4 (2049, `root_squash`), LAN-only; shares `media` (rw), `backups` (ro) | exports published after reboot; no login tested |
 | Monitoring | Prometheus 3.16 (15d / 20 GB), node_exporter, zfs_exporter, smartctl_exporter, dockerd and k3s/cAdvisor metrics; all on `127.0.0.1` | all host and k3s targets up; pool health, SMART status for nvme0, nvme1, sda; about 430 MB RAM |
-| Console | Bedrock Console v0.6.1 (own repo `bedrock-console`, Go): overview (host stats, 24 h charts, pools, scrub age, SMART, Docker, cluster), storage with dataset create/edit/delete, NAS users, Apps (public charts as Argo CD Applications, ADR 0010; app store from the TrueNAS and Unraid catalogs, ADR 0011), shares, cluster pages; HTTPS `:8443` LAN-only with a Bedrock CA cert; one admin, argon2id, CSRF, lockout; root helper on a Unix socket for changes | helper answers only the `console` uid (root refused, others denied by socket mode); web and helper tests drive create/edit/delete through a real socket; live create/delete on the Node not yet run (needs the operator) |
+| Console | Bedrock Console v0.6.2 (own repo `bedrock-console`, Go): overview (host stats, 24 h charts, pools, scrub age, SMART, Docker, cluster), storage with dataset create/edit/delete, NAS users, Apps (public charts as Argo CD Applications, ADR 0010; app store from the TrueNAS and Unraid catalogs, ADR 0011), shares, cluster pages; HTTPS `:8443` LAN-only with a Bedrock CA cert; one admin, argon2id, CSRF, lockout; root helper on a Unix socket for changes | helper answers only the `console` uid (root refused, others denied by socket mode); web and helper tests drive create/edit/delete through a real socket; live create/delete on the Node not yet run (needs the operator) |
 | Reboot | `playbooks/reboot-test.yml` (opt-in) | passed at v0.17.0 including monitoring; Console added since, not yet rebooted |
 | Docs | `README.md`, `TASK.md`, `CONTEXT.md`, `TROUBLESHOOTING.md`, ADRs 0001 to 0011, runbooks (create-pool, cluster-access, console), `docs/ui-map.md` | in repo |
 

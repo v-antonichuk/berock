@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.26.1] - 11 Dec 2026
+
+### Fixed
+- Console v0.6.2: Unraid apps with PUID/PGID (linuxserver, hotio) start; they get the baseline capabilities to drop to 568 and the media group
+
 ## [v0.26.0] - 11 Dec 2026
 
 ### Added
