@@ -11,6 +11,8 @@ bedrock_versions:
   k3s: "v1.37.3+k3s1"
   k3s_sha256: "08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c"
   argocd_chart: "10.20.6"
+  # bjw-s app-template, used by Console app store installs (ADR 0011)
+  app_template_chart: "5.4.0"
   prometheus: "3.16.0"
   prometheus_sha256: "68727009472a2c02e1ff7f062fd5b3e637285bffc8fc2d340c76fb449d6e0f34"
   node_exporter: "1.13.1"
@@ -19,7 +21,7 @@ bedrock_versions:
   zfs_exporter_sha256: "52e9f8e829ef82c26052551ab331383995b5c17b883956575193af49b80e111c"
   smartctl_exporter: "0.15.0"
   smartctl_exporter_sha256: "32ff269f2ca5708e2aa8209c715192efcc32f87bd575cae50a76d391a484976e"
-  console: "0.4.1"
-  console_sha256: "d4cca1b449009052f7ecc24c17c7cd5595f4f31af93f263d41d58fbba2ce6e83"
+  console: "0.5.0"
+  console_sha256: "70511138106d448d739b23a2e5c5519ea7615b031882626bcc5f53995ae45437"
   portainer_agent: "2.45.5"
   portainer_agent_digest: "sha256:e6415d010372784d42693789b3d5f4931aa7d5edf9fa2fd3490755fedb0325da"

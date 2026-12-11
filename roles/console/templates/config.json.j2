@@ -12,6 +12,12 @@
   "hidden_dataset_prefixes": [bedrock_apps_pool ~ "/engine/docker/"],
   "helper_socket": console_helper_socket,
   "catalog_namespace": console_catalog_namespace if console_kube_ready else "",
+  "apps_domain": "bedrock." ~ bedrock_base_domain,
+  "nfs_server": bedrock_lan_ip,
+  "media_export": (bedrock_nas_shares | selectattr("name", "equalto", "media") | map(attribute="path") | first | default("")),
+  "media_gid": bedrock_nas_gid,
+  "timezone": bedrock_timezone,
+  "app_template_version": bedrock_versions.app_template_chart,
   "links": {
     "Argo CD": "https://argocd.bedrock." ~ bedrock_base_domain,
     "Headlamp": "https://headlamp.bedrock." ~ bedrock_base_domain

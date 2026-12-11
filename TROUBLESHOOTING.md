@@ -109,3 +109,8 @@
 **Symptom**: the app page shows a SyncError from `bedrock-app-hostnames` naming an Ingress, Certificate or IngressRoute.
 **Cause**: the chart publishes another hostname, a catch-all rule, or a Traefik/Gateway route; or the app name is reserved (argocd, portainer, console and other platform names).
 **Fix**: set the chart's ingress host (and TLS host) to `<name>.bedrock.<domain>` and use a plain Ingress; rename the app if its name is reserved (ADR 0010).
+
+## Problem: store app pod stuck in ContainerCreating with an NFS mount error
+**Symptom**: `kubectl -n app-<name> describe pod` shows `mount.nfs: access denied` or a timeout for the `media` volume.
+**Cause**: the kubelet mounts as the Node; the export allows only `bedrock_lan_cidr`, or `nfs-server` is down.
+**Fix**: `exportfs -v` on the Node must list `/mnt/data/media` for the LAN CIDR containing the Node's address; `systemctl status nfs-server`; re-run `make apply --tags nas`.

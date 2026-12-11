@@ -38,4 +38,14 @@ Logs: `journalctl -u bedrock-console` (logins, failures, and every change with u
 
 Rules the cluster enforces (ADR 0010): Pod Security baseline in `app-*` (no privileged, host path, host network or host port), services ClusterIP only. Publish a web UI with the chart's ingress values: class `traefik`, annotation `cert-manager.io/cluster-issuer: bedrock-ca`, host exactly `<app>.bedrock.<domain>` (the cluster refuses any other host, catch-all rules and Traefik IngressRoutes; app names such as argocd, portainer or console are reserved), TLS on with the same host. Keep data across deletes with `storageClass: bedrock-zfs-retain`; on the default `bedrock-zfs` deleting the app destroys its datasets. Apps that need more go through Git into `bedrock-apps` (`k8s/apps/user/README.md`). Errors from Argo CD (bad values, refused objects) show on the app's page; details in Argo CD or Headlamp.
 
+## App store (v0.5)
+
+*Apps → Discover* lists the TrueNAS apps catalog (stable and community trains) with icon, screenshots, readme and categories; apps with a **Bedrock** badge have a tested recipe (jellyfin, sonarr, radarr, lidarr, prowlarr, qbittorrent, navidrome, actual-budget, uptime-kuma, vaultwarden). Apps that cannot run here say why (Docker socket, devices, host network, several containers, capabilities beyond baseline) and have no Install button.
+
+1. *Install* opens a form: app name, recipe questions, *Publish at* `<name>.bedrock.<domain>` (Ingress with a `bedrock-ca` certificate), NAS media (none, read-only, read-write) and its mount path, volumes (one ZFS dataset each on `bedrock-zfs`, or a temporary volume), and under *Container details* image, tag, port, user, env and memory limit.
+2. The app is a normal catalog app (above) using chart `app-template`; the form is stored in annotation `bedrock.io/store-spec`.
+3. *Configure* reopens the form; when the catalog has a newer tag, *Update* loads it. *Edit values* still works but turns *Configure* off for that app.
+
+Media mounts `<node-ip>:/mnt/data/media` over NFSv4 with the pod in group `bedrock-nas` (gid 1600): new files are group-writable for SMB users. Deleting a store app deletes its datasets.
+
 Snapshots: children of `data/media` are snapshotted (sanoid `recursive`); other new datasets are not until snapshot policies arrive. Shares and snapshot policies are next.

@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.25.0] - 11 Dec 2026
+
+### Added
+- Console v0.5.0: app store (Apps → Discover) with TrueNAS catalog apps, screenshots, install and configure forms, ten tested recipes; ADR 0011
+- `console` role passes `apps_domain`, `nfs_server`, `media_export`, `media_gid`, `timezone` and `app_template_version` to the Console
+- `bedrock_versions.app_template_chart` pins bjw-s app-template 5.4.0
+
 ## [v0.24.2] - 11 Dec 2026
 
 ### Changed
